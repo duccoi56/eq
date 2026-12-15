@@ -1,0 +1,18 @@
+{
+  "name": "acoustic-console-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Acoustic Console — Studio EQ Player for iPhone 13 Pro Max & Anker Soundcore Motion+",
+  "scripts": {
+    "ios:init": "npx cap add ios",
+    "ios:sync": "npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/ios": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}

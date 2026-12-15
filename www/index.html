@@ -1,0 +1,3460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Acoustic Console" />
+  <meta name="theme-color" content="#EDEAE4" id="meta-theme-color" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161817'/%3E%3Cpath d='M12 36 Q24 18 34 34 T54 24' fill='none' stroke='%23D94E28' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='27' r='4' fill='%23F7F5F0'/%3E%3Ccircle cx='44' cy='29' r='4' fill='%23F7F5F0'/%3E%3C/svg%3E" />
+  <title>Acoustic Console — iPhone 13 Pro Max & Motion+</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-chassis: #EDEAE4;
+      --bg-card: #F8F6F2;
+      --bg-soft: #E5E1D8;
+      --bg-pill: #FFFFFF;
+      --bg-screen: #141715;
+      --ink-1: #161817;
+      --ink-2: #656761;
+      --line: #DCD7CD;
+      --line-soft: #EAE6DD;
+      --accent: #D94E28;
+      --green: #2B9962;
+      --dock-bg: rgba(248, 246, 242, 0.9);
+      --slider-track: #DDD8CE;
+      --slider-fill: #161817;
+      --fader-cap: #161817;
+      --card-inset: rgba(255, 255, 255, 0.92);
+    }
+
+    body.dark-theme {
+      --bg-chassis: #090B0A;
+      --bg-card: #131614;
+      --bg-soft: #1E221F;
+      --bg-pill: #1A1E1B;
+      --bg-screen: #0C0E0D;
+      --ink-1: #F3F1EC;
+      --ink-2: #929892;
+      --line: #262B28;
+      --line-soft: #202522;
+      --accent: #E65C35;
+      --green: #34B374;
+      --dock-bg: rgba(19, 22, 20, 0.92);
+      --slider-track: #2A302C;
+      --slider-fill: #F3F1EC;
+      --fader-cap: #E6E3DC;
+      --card-inset: rgba(255, 255, 255, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      background-color: var(--bg-chassis);
+      color: var(--ink-1);
+      margin: 0;
+      min-height: 100vh;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      padding-top: env(safe-area-inset-top);
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .text-ink-1 { color: var(--ink-1); }
+    .text-ink-2 { color: var(--ink-2); }
+    .bg-soft-box { background-color: var(--bg-soft); }
+    .border-hairline { border-color: var(--line-soft); }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 1px 0 var(--card-inset) inset, 0 4px 16px rgba(0, 0, 0, 0.05);
+      transition: background-color 200ms ease, border-color 200ms ease;
+    }
+
+    .oled {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #161A17 0%, #0C0F0D 100%);
+      border: 1px solid #262B28;
+      border-radius: 22px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 4px 20px rgba(0, 0, 0, 0.72), 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+    .oled::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(132deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.012) 34%, transparent 56%);
+      border-radius: inherit;
+      z-index: 2;
+    }
+    .oled-theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #D2D6D3;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .oled-theme-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .oled-theme-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #E65C35;
+      box-shadow: 0 0 6px rgba(230, 92, 53, 0.75);
+      flex-shrink: 0;
+    }
+
+    /* Landscape Desk Mode (Hi-Fi 2-Column Layout when iPhone 13 Pro Max is horizontal) */
+    .console-shell {
+      max-width: 36rem;
+      margin: 0 auto;
+    }
+
+    @media (orientation: landscape) and (min-width: 720px) {
+      .console-shell {
+        max-width: 64rem;
+      }
+      .desk-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 1rem;
+        align-items: start;
+      }
+      .desk-left {
+        position: sticky;
+        top: 1rem;
+      }
+    }
+
+    .view-enter {
+      animation: viewFade 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ios-segment {
+      background-color: var(--bg-soft);
+      border-radius: 12px;
+      padding: 3px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+    }
+
+    .ios-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 160ms ease;
+      cursor: pointer;
+    }
+
+    .ios-seg-btn.active {
+      background-color: var(--bg-pill);
+      color: var(--ink-1);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .pill-btn {
+      background-color: var(--bg-pill);
+      border: 1px solid var(--line);
+      color: var(--ink-1);
+      border-radius: 999px;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+      cursor: pointer;
+    }
+
+    .pill-btn:active { transform: scale(0.96); }
+
+    .pill-btn.active {
+      background-color: var(--ink-1);
+      border-color: var(--ink-1);
+      color: var(--bg-chassis);
+    }
+
+    .pill-btn.accent {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .soft-btn {
+      background-color: var(--bg-soft);
+      border: 1px solid transparent;
+      color: var(--ink-1);
+      border-radius: 12px;
+      transition: background-color 140ms ease, transform 80ms ease;
+      cursor: pointer;
+    }
+
+    .soft-btn:active { transform: scale(0.96); }
+
+    .soft-btn.active {
+      background-color: var(--ink-1);
+      color: var(--bg-chassis);
+    }
+
+    .ios-switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: var(--slider-track);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+    }
+
+    .ios-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-switch[aria-pressed="true"] { background-color: var(--green); }
+    .ios-switch.orange[aria-pressed="true"] { background-color: var(--accent); }
+    .ios-switch[aria-pressed="true"]::after { transform: translateX(18px); }
+
+    input[type="range"].h-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(to right, var(--slider-fill) var(--fill, 0%), var(--slider-track) var(--fill, 0%));
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].h-slider.accent-fill {
+      background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--slider-track) var(--fill, 0%));
+    }
+
+    input[type="range"].h-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1.5px solid #B8B2A6;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"].h-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1.5px solid #B8B2A6;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .fader-track-wrap {
+      position: relative;
+      width: 34px;
+      height: 152px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .fader-zero-line {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      top: 50%;
+      height: 1px;
+      background-color: var(--line);
+      pointer-events: none;
+    }
+
+    input[type="range"].eq-fader {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 144px;
+      height: 28px;
+      background: transparent;
+      transform: rotate(-90deg);
+      cursor: pointer;
+      outline: none;
+      margin: 0;
+      touch-action: none;
+    }
+
+    input[type="range"].eq-fader::-webkit-slider-runnable-track {
+      height: 3.5px;
+      border-radius: 999px;
+      background: var(--slider-track);
+    }
+
+    input[type="range"].eq-fader::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 24px;
+      margin-top: -10px;
+      border-radius: 5px;
+      background: var(--fader-cap);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      background-image: linear-gradient(to right, transparent 43%, var(--accent) 43%, var(--accent) 57%, transparent 57%);
+    }
+
+    input[type="range"].eq-fader::-moz-range-track {
+      height: 3.5px;
+      border-radius: 999px;
+      background: var(--slider-track);
+    }
+
+    input[type="range"].eq-fader::-moz-range-thumb {
+      width: 16px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--fader-cap);
+      border: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      background-image: linear-gradient(to right, transparent 43%, var(--accent) 43%, var(--accent) 57%, transparent 57%);
+    }
+
+    .band-col.selected-band {
+      background-color: var(--bg-soft);
+      border-radius: 10px;
+    }
+
+    .led-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #8A8E8A;
+      display: inline-block;
+    }
+
+    .led-dot.on {
+      background-color: var(--accent);
+      box-shadow: 0 0 6px rgba(217, 78, 40, 0.7);
+    }
+
+    .info-btn {
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background-color: transparent;
+      color: var(--ink-2);
+      font-size: 10.5px;
+      font-weight: 700;
+      font-style: italic;
+      font-family: Georgia, serif;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 140ms ease;
+    }
+
+    .info-btn:hover, .info-btn:focus-visible {
+      background-color: var(--ink-1);
+      border-color: var(--ink-1);
+      color: var(--bg-chassis);
+      outline: none;
+    }
+
+    .info-btn-dark { border-color: #3E4440; color: #A6ACA7; }
+    .info-btn-dark:hover { background-color: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+
+    .oled-mode-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #D5DBD6;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease;
+    }
+    .oled-mode-pill:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .eq-mini-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+      width: 12px;
+      flex-shrink: 0;
+    }
+    .eq-mini-bars span {
+      width: 2.5px;
+      border-radius: 2px;
+      background-color: var(--accent);
+      height: 4px;
+    }
+    .eq-mini-bars.playing span:nth-child(1) { animation: barBounce 0.72s ease-in-out infinite alternate; }
+    .eq-mini-bars.playing span:nth-child(2) { animation: barBounce 0.56s ease-in-out 0.18s infinite alternate; }
+    .eq-mini-bars.playing span:nth-child(3) { animation: barBounce 0.66s ease-in-out 0.34s infinite alternate; }
+    @keyframes barBounce { from { height: 3px; } to { height: 11px; } }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #analyzer-canvas { touch-action: none; cursor: crosshair; }
+
+    .bottom-dock {
+      background-color: var(--dock-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--line);
+      padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+    }
+
+    .text-input {
+      background-color: var(--bg-pill);
+      border: 1px solid var(--line);
+      color: var(--ink-1);
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--ink-1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#D94E28] selection:text-white">
+  <div class="console-shell px-4 pb-28 space-y-3.5" style="padding-top: max(0.875rem, env(safe-area-inset-top));">
+    <!-- Minimalist Header -->
+    <header class="flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="text-[17px] font-semibold tracking-tight text-ink-1 leading-tight">
+          Acoustic Console
+        </h1>
+        <p id="header-preset-sub" class="text-xs text-ink-2 truncate">
+          iPhone 13 Pro Max · LR4 24dB · K-LUFS
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-theme" type="button" class="pill-btn w-8 h-8 flex items-center justify-center" title="Chuyển giao diện Sáng / Tối OLED" aria-label="Chuyển giao diện Sáng hoặc Tối OLED">
+          <svg id="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg id="icon-sun" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+        <button id="btn-bypass" type="button" class="pill-btn px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5" aria-pressed="false">
+          <span id="led-eq" class="led-dot on"></span>
+          <span id="label-bypass">EQ bật</span>
+        </button>
+        <button type="button" class="info-btn" data-info="bypass" aria-label="Giải thích EQ bật và Bypass">i</button>
+      </div>
+    </header>
+
+    <!-- Native iOS 3-Tab Segmented Navigation -->
+    <nav class="ios-segment" aria-label="Điều hướng chính">
+      <button id="nav-player" type="button" class="ios-seg-btn active" aria-selected="true">Nghe nhạc</button>
+      <button id="nav-eq" type="button" class="ios-seg-btn" aria-selected="false">Tinh chỉnh EQ</button>
+      <button id="nav-library" type="button" class="ios-seg-btn" aria-selected="false">Thư viện</button>
+    </nav>
+
+    <!-- Responsive Desk Grid (1 col portrait, 2 cols landscape on iPhone 13 Pro Max) -->
+    <div class="desk-grid space-y-3.5 md:space-y-0">
+      <!-- Left / Top: Multi-Mode Interactive OLED Screen -->
+      <section id="oled-section" class="oled p-3.5 desk-left">
+        <div class="flex items-center justify-between gap-2 mb-2 text-[11px] text-[#9AA19B] tabular">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button id="btn-oled-mode" type="button" class="oled-mode-pill shrink-0" title="Đổi chế độ OLED">EQ</button>
+            <button id="btn-oled-theme" type="button" class="oled-theme-pill shrink-0" title="Đổi tông màu OLED (Hổ phách / McIntosh / Phosphor)" aria-label="Đổi tông màu màn hình OLED">
+              <span id="oled-theme-dot" class="oled-theme-dot"></span>
+              <span id="oled-theme-label">Hổ phách</span>
+            </button>
+            <span id="oled-preset-name" class="text-[#F5F3EE] font-medium truncate">iPhone 13 Pro Max</span>
+            <button type="button" class="info-btn info-btn-dark" data-info="oled" aria-label="Giải thích màn hình OLED">i</button>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span>Pre <strong id="oled-preamp" class="text-[#F5F3EE] font-medium">-3.5</strong></span>
+            <span>Lvl <strong id="oled-autolevel" class="text-[#9AA19B] font-medium">0.0</strong></span>
+            <span>Lim <strong id="oled-gr" class="text-[#45C282] font-medium">0.0</strong></span>
+          </div>
+        </div>
+        <div class="relative w-full h-44 sm:h-48">
+          <canvas id="analyzer-canvas" class="w-full h-full block rounded-lg"></canvas>
+        </div>
+        <div id="oled-axis-labels" class="flex items-center justify-between mt-1.5 text-[10px] text-[#6E756F] tabular px-0.5">
+          <span>32</span>
+          <span>125</span>
+          <span>500</span>
+          <span>2k</span>
+          <span>8k</span>
+          <span>16k Hz</span>
+        </div>
+      </section>
+
+      <!-- Right / Bottom: Active Tab Panels -->
+      <div class="space-y-3.5">
+        <!-- TAB 1: MINIMALIST PLAYER -->
+        <main id="view-player" class="space-y-3.5">
+          <section class="card p-4 space-y-3.5">
+            <!-- Album Art + Track Info -->
+            <div class="flex items-center gap-3">
+              <div id="album-art-wrap" class="w-12 h-12 rounded-xl bg-soft-box border border-hairline overflow-hidden flex items-center justify-center shrink-0">
+                <img id="album-art-img" class="hidden w-full h-full object-cover" alt="Ảnh bìa album" />
+                <svg id="album-art-fallback" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-ink-2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <div id="track-title" class="text-[16px] font-semibold tracking-[-0.02em] text-ink-1 truncate">
+                    Âm thanh mẫu — Lo-Fi Acoustic Loop
+                  </div>
+                  <span id="track-codec-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-soft-box text-ink-2 shrink-0">SYNTH</span>
+                </div>
+                <div id="track-meta" class="text-xs text-ink-2 truncate">
+                  Bộ phát thử tích hợp (Bấm Phát để thử EQ ngay)
+                </div>
+              </div>
+            </div>
+
+            <!-- Scrubber + A-B Loop indicator -->
+            <div class="space-y-1.5 pt-0.5">
+              <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1" class="h-slider accent-fill" style="--fill:0%" aria-label="Tiến độ bài hát" />
+              <div class="flex justify-between items-center text-[11px] text-ink-2 tabular font-medium">
+                <span id="time-current">0:00</span>
+                <span id="ab-loop-status" class="text-[10px] text-[#D94E28] font-semibold"></span>
+                <span id="time-duration">Vòng lặp thử nghiệm</span>
+              </div>
+            </div>
+
+            <!-- Main Transport: [Prev] [-5s] [Play] [+5s] [Next] -->
+            <div class="flex items-center justify-center gap-2.5 sm:gap-3.5 pt-0.5">
+              <button id="btn-prev" type="button" class="soft-btn w-10 h-10 flex items-center justify-center" title="Bài trước" aria-label="Bài trước">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+              </button>
+
+              <button id="btn-back-5" type="button" class="soft-btn w-11 h-11 flex flex-col items-center justify-center relative" title="Lùi 5 giây" aria-label="Lùi 5 giây">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+                <span class="text-[9px] font-bold tabular leading-none absolute top-[15px]">5</span>
+              </button>
+
+              <button id="btn-play" type="button" class="pill-btn accent w-[60px] h-[60px] flex items-center justify-center shadow-[0_6px_18px_rgba(217,78,40,0.34)]" aria-label="Phát hoặc tạm dừng">
+                <svg id="icon-play" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="ml-0.5"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                <svg id="icon-pause" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+              </button>
+
+              <button id="btn-fwd-5" type="button" class="soft-btn w-11 h-11 flex flex-col items-center justify-center relative" title="Tua tới 5 giây" aria-label="Tua tới 5 giây">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                <span class="text-[9px] font-bold tabular leading-none absolute top-[15px]">5</span>
+              </button>
+
+              <button id="btn-next" type="button" class="soft-btn w-10 h-10 flex items-center justify-center" title="Bài tiếp" aria-label="Bài tiếp">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+              </button>
+            </div>
+
+            <!-- Volume Slider -->
+            <div class="flex items-center gap-3 pt-0.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-ink-2 shrink-0"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon></svg>
+              <input id="volume-bar" type="range" min="0" max="1" step="0.01" value="0.85" class="h-slider" style="--fill:85%" aria-label="Âm lượng" />
+              <span id="volume-val" class="text-xs font-medium text-ink-2 tabular w-9 text-right shrink-0">85%</span>
+            </div>
+
+            <!-- Quick Action Strip (Upload, Shuffle, Repeat, Speed, A-B Loop, Fade, Sleep) -->
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-3 border-t border-hairline">
+              <label class="pill-btn active px-3 py-1.5 text-xs font-medium inline-flex items-center gap-1.5">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <span>Chọn nhạc</span>
+                <input id="file-input" type="file" multiple class="hidden" />
+              </label>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btn-shuffle" type="button" class="pill-btn w-7 h-7 flex items-center justify-center" title="Trộn bài" aria-label="Trộn bài" aria-pressed="false">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                </button>
+                <button id="btn-repeat" type="button" class="pill-btn px-2 h-7 text-[11px] font-semibold tabular" title="Chế độ lặp">All</button>
+                <button id="btn-speed" type="button" class="pill-btn px-2 h-7 text-[11px] font-semibold tabular" title="Tốc độ phát">1.0x</button>
+                <button id="btn-ab-loop" type="button" class="pill-btn px-2 h-7 text-[11px] font-semibold tabular" title="Lặp đoạn A-B">A-B</button>
+                <button id="btn-crossfade" type="button" class="pill-btn px-2 h-7 text-[11px] font-medium tabular">Fade 2s</button>
+                <button id="btn-sleep" type="button" class="pill-btn px-2 h-7 text-[11px] font-medium tabular">Hẹn giờ</button>
+                <button type="button" class="info-btn" data-info="playbackmodes" aria-label="Giải thích chế độ phát">i</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 1-Tap Speaker Presets + 4 One-Tap Tone Modifiers -->
+          <section class="card p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-xs font-semibold text-ink-1">Cấu hình loa & Màu âm nhanh</h2>
+                <button type="button" class="info-btn" data-info="tonemods" aria-label="Giải thích cấu hình loa và màu âm nhanh">i</button>
+              </div>
+              <button id="btn-goto-eq" type="button" class="text-xs font-medium text-[#D94E28]">Tùy chỉnh sâu</button>
+            </div>
+            <div id="preset-strip-quick" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div class="grid grid-cols-4 gap-1.5 pt-1 border-t border-hairline">
+              <button id="mod-warm" type="button" class="soft-btn py-1.5 px-1 text-[11px] font-medium text-center" aria-pressed="false">+Ấm</button>
+              <button id="mod-airy" type="button" class="soft-btn py-1.5 px-1 text-[11px] font-medium text-center" aria-pressed="false">+Sáng</button>
+              <button id="mod-vocal" type="button" class="soft-btn py-1.5 px-1 text-[11px] font-medium text-center" aria-pressed="false">+Rõ giọng</button>
+              <button id="mod-night" type="button" class="soft-btn py-1.5 px-1 text-[11px] font-medium text-center" aria-pressed="false">Nghe đêm</button>
+            </div>
+          </section>
+        </main>
+
+        <!-- TAB 2: EQ & ACOUSTIC DSP STUDIO -->
+        <section id="view-eq" class="hidden space-y-3.5">
+          <!-- 10-Band Parametric Faders + A/B Memory Slots + Swipe Draw -->
+          <div class="card p-3.5 space-y-3 relative">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-sm font-semibold text-ink-1">10-Band EQ</h2>
+                <button type="button" class="info-btn" data-info="eq10" aria-label="Giải thích 10 dải tần EQ">i</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-slot-a" type="button" class="pill-btn active px-2.5 py-1 text-[11px] font-semibold" title="Khe so sánh A">A</button>
+                <button id="btn-slot-b" type="button" class="pill-btn px-2.5 py-1 text-[11px] font-semibold" title="Khe so sánh B">B</button>
+                <button type="button" class="info-btn" data-info="abslots" aria-label="Giải thích khe nhớ A/B">i</button>
+                <button id="btn-save-preset" type="button" class="text-xs font-medium text-[#D94E28] ml-1">Lưu</button>
+                <button id="btn-reset-eq" type="button" class="pill-btn px-2.5 py-1 text-[11px] font-medium">Phẳng</button>
+              </div>
+            </div>
+
+            <form id="save-preset-form" class="hidden flex gap-2">
+              <input id="preset-name-input" type="text" maxlength="26" placeholder="Tên cấu hình (vd: Motion+ phòng ngủ)" class="text-input flex-1 rounded-xl px-3 py-1.5 text-xs" required />
+              <button type="submit" class="pill-btn active px-3.5 py-1.5 text-xs font-medium">Lưu</button>
+              <button id="btn-cancel-preset" type="button" class="pill-btn px-3 py-1.5 text-xs font-medium">Hủy</button>
+            </form>
+
+            <!-- Floating dB Magnifier Pill while swiping EQ -->
+            <div id="eq-magnifier" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-20 bg-[#161817] text-[#F8F6F2] text-xs font-semibold tabular px-3 py-1 rounded-full shadow-lg pointer-events-none"></div>
+
+            <div class="overflow-x-auto no-scrollbar pb-0.5">
+              <div id="eq-grid" class="grid grid-cols-10 gap-0.5 min-w-[460px] sm:min-w-0"></div>
+            </div>
+
+            <!-- Parametric Inspector -->
+            <div class="bg-soft-box rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-semibold text-ink-1">Dải đang chọn: <span id="param-band-label" class="text-[#D94E28] tabular">125 Hz</span></span>
+                  <button type="button" class="info-btn" data-info="parametric" aria-label="Giải thích Parametric Hz và Q">i</button>
+                </div>
+                <button id="btn-reset-band" type="button" class="text-[11px] font-medium text-ink-2">Đặt lại dải</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-ink-2 w-16 shrink-0">Tần số</span>
+                  <input id="param-freq-slider" type="range" min="75" max="220" step="1" value="125" class="h-slider" aria-label="Tần số dải đang chọn" />
+                  <span id="param-freq-val" class="text-xs font-semibold tabular w-14 text-right whitespace-nowrap shrink-0">125 Hz</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-ink-2 w-16 shrink-0">Độ rộng</span>
+                  <input id="param-q-slider" type="range" min="0.5" max="6.0" step="0.1" value="1.4" class="h-slider" aria-label="Hệ số Q" />
+                  <span id="param-q-val" class="text-xs font-semibold tabular w-14 text-right whitespace-nowrap shrink-0">Q 1.4</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acoustic Enhancement Sliders -->
+          <div class="card p-3.5 space-y-3">
+            <h2 class="text-sm font-semibold text-ink-1">Mở rộng âm trường & Trầm sâu</h2>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-1.5 w-32 shrink-0">
+                  <span class="text-xs font-medium">Bass ảo</span>
+                  <button type="button" class="info-btn" data-info="basswarmth" aria-label="Giải thích Bass ảo">i</button>
+                </div>
+                <input id="bass-warmth-slider" type="range" min="0" max="100" step="5" value="35" class="h-slider" aria-label="Bass ảo" />
+                <span id="bass-warmth-val" class="text-xs font-semibold tabular w-11 text-right shrink-0">35%</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-1.5 w-32 shrink-0">
+                  <span class="text-xs font-medium">Stereo rộng</span>
+                  <button type="button" class="info-btn" data-info="stereowidth" aria-label="Giải thích Không gian Stereo">i</button>
+                </div>
+                <input id="stereo-width-slider" type="range" min="100" max="160" step="2" value="118" class="h-slider" aria-label="Không gian Stereo" />
+                <span id="stereo-width-val" class="text-xs font-semibold tabular w-11 text-right shrink-0">118%</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-1.5 w-32 shrink-0">
+                  <span class="text-xs font-medium">Cắt sub-bass</span>
+                  <button type="button" class="info-btn" data-info="highpassfreq" aria-label="Giải thích tần số cắt sub-bass">i</button>
+                </div>
+                <input id="highpass-slider" type="range" min="30" max="150" step="5" value="105" class="h-slider" aria-label="Tần số cắt thấp" />
+                <span id="highpass-val" class="text-xs font-semibold tabular w-11 text-right whitespace-nowrap shrink-0">105 Hz</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-1.5 w-32 shrink-0">
+                  <span class="text-xs font-medium">Preamp bù</span>
+                  <button type="button" class="info-btn" data-info="preamp" aria-label="Giải thích Preamp bù">i</button>
+                </div>
+                <input id="preamp-slider" type="range" min="-12" max="6" step="0.5" value="0" class="h-slider" aria-label="Preamp bù" />
+                <span id="preamp-val" class="text-xs font-semibold tabular w-11 text-right whitespace-nowrap shrink-0">0.0 dB</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- iOS Settings-Style DSP Switches -->
+          <div class="card divide-y border-hairline overflow-hidden">
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs font-medium">Auto-Preamp (Chống vỡ tiếng)</span>
+                <button type="button" class="info-btn" data-info="autopreamp" aria-label="Giải thích Auto-Preamp">i</button>
+              </div>
+              <button id="toggle-autopreamp" type="button" class="ios-switch" aria-pressed="true" aria-label="Bật tắt Auto-Preamp"></button>
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="label-highpass" class="text-xs font-medium tabular">Cắt sub-bass LR4 (105 Hz)</span>
+                <button type="button" class="info-btn" data-info="highpass" aria-label="Giải thích cắt sub-bass">i</button>
+              </div>
+              <button id="toggle-highpass" type="button" class="ios-switch orange" aria-pressed="true" aria-label="Bật tắt cắt sub-bass"></button>
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs font-medium">Soft Limiter (Chống rè loa)</span>
+                <button type="button" class="info-btn" data-info="limiter" aria-label="Giải thích Soft Limiter">i</button>
+              </div>
+              <button id="toggle-limiter" type="button" class="ios-switch" aria-pressed="true" aria-label="Bật tắt Soft Limiter"></button>
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs font-medium">Dynamic Loudness (Bù khi nghe nhỏ)</span>
+                <button type="button" class="info-btn" data-info="loudness" aria-label="Giải thích Dynamic Loudness">i</button>
+              </div>
+              <button id="toggle-loudness" type="button" class="ios-switch orange" aria-pressed="true" aria-label="Bật tắt Dynamic Loudness"></button>
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs font-medium">Cân bằng âm lượng (K-LUFS)</span>
+                <button type="button" class="info-btn" data-info="autolevel" aria-label="Giải thích cân bằng âm lượng">i</button>
+              </div>
+              <button id="toggle-autolevel" type="button" class="ios-switch" aria-pressed="true" aria-label="Bật tắt cân bằng âm lượng"></button>
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs font-medium">Giữ sáng màn hình (iOS)</span>
+                <button type="button" class="info-btn" data-info="wakelock" aria-label="Giải thích giữ sáng màn hình">i</button>
+              </div>
+              <button id="toggle-wakelock" type="button" class="ios-switch orange" aria-pressed="false" aria-label="Bật tắt giữ sáng màn hình"></button>
+            </div>
+          </div>
+
+          <!-- Full Speaker Presets & JSON Sync -->
+          <div class="card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold text-ink-1">Tất cả cấu hình loa</h2>
+              <button id="btn-io-presets" type="button" class="text-xs font-medium text-ink-2 hover:text-ink-1">Xuất / Nhập JSON</button>
+            </div>
+            <div id="preset-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: LIBRARY, SEARCH & QUEUE -->
+        <section id="view-library" class="hidden space-y-3.5">
+          <div class="card p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-sm font-semibold text-ink-1">Nguồn nhạc</h2>
+                <button type="button" class="info-btn" data-info="subsonic" aria-label="Giải thích nguồn nhạc">i</button>
+              </div>
+              <button id="btn-use-demo" type="button" class="text-xs font-medium text-[#D94E28]">Phát nhạc mẫu</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-pick-files-lib" type="button" class="pill-btn active px-3.5 py-2 text-xs font-medium">Chọn file từ iPhone / Máy</button>
+              <button id="btn-toggle-url" type="button" class="pill-btn px-3.5 py-2 text-xs font-medium">Thêm link audio</button>
+              <button id="btn-open-subsonic" type="button" class="pill-btn px-3.5 py-2 text-xs font-medium">Navidrome / Subsonic</button>
+            </div>
+            <form id="url-form" class="hidden flex gap-2 pt-1">
+              <input id="url-input" type="url" placeholder="https://.../song.mp3" class="text-input flex-1 rounded-xl px-3 py-2 text-xs" required />
+              <button type="submit" class="pill-btn active px-3.5 py-2 text-xs font-medium shrink-0">Thêm</button>
+            </form>
+          </div>
+
+          <div class="card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-sm font-semibold text-ink-1">Danh sách phát (<span id="playlist-count" class="tabular">1</span>)</h2>
+                <button type="button" class="info-btn" data-info="playlist" aria-label="Giải thích danh sách phát">i</button>
+                <span id="offline-status" class="text-[11px] text-[#2B9962] font-medium"></span>
+              </div>
+              <button id="btn-clear-playlist" type="button" class="text-xs text-ink-2 hover:text-[#D94E28]">Xóa tất cả</button>
+            </div>
+            <input id="library-search" type="search" placeholder="Tìm nhanh tên bài hát hoặc ca sĩ..." class="text-input w-full rounded-xl px-3 py-2 text-xs" aria-label="Tìm kiếm trong danh sách phát" />
+            <ul id="playlist-items" class="divide-y border-hairline text-sm"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+      <div class="card w-full max-w-md p-4 sm:p-5 space-y-3 shadow-2xl">
+        <div class="flex items-start justify-between gap-3">
+          <h3 id="info-modal-title" class="text-sm sm:text-base font-semibold text-ink-1"></h3>
+          <button id="btn-close-info" type="button" class="soft-btn w-7 h-7 flex items-center justify-center text-sm font-semibold shrink-0" aria-label="Đóng">×</button>
+        </div>
+        <p id="info-modal-body" class="text-xs sm:text-sm text-ink-2 leading-relaxed"></p>
+        <div id="info-modal-tip" class="text-xs text-ink-1 bg-soft-box rounded-xl px-3 py-2.5 leading-relaxed"></div>
+      </div>
+    </div>
+
+    <div id="io-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="io-modal-title">
+      <div class="card w-full max-w-md p-4 sm:p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 id="io-modal-title" class="text-sm sm:text-base font-semibold text-ink-1">Xuất / Nhập cấu hình EQ</h3>
+          <button id="btn-close-io" type="button" class="soft-btn w-7 h-7 flex items-center justify-center text-sm font-semibold" aria-label="Đóng">×</button>
+        </div>
+        <textarea id="io-textarea" rows="6" class="text-input w-full rounded-xl p-2.5 text-xs font-mono"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-copy-json" type="button" class="pill-btn px-3 py-1.5 text-xs font-medium">Sao chép</button>
+          <button id="btn-download-json" type="button" class="pill-btn px-3 py-1.5 text-xs font-medium">Tải .json</button>
+          <button id="btn-import-json" type="button" class="pill-btn accent px-3.5 py-1.5 text-xs font-medium ml-auto">Áp dụng</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="subsonic-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="subsonic-modal-title">
+      <div class="card w-full max-w-md p-4 sm:p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 id="subsonic-modal-title" class="text-sm sm:text-base font-semibold text-ink-1">Máy chủ Navidrome / Subsonic</h3>
+          <button id="btn-close-subsonic" type="button" class="soft-btn w-7 h-7 flex items-center justify-center text-sm font-semibold" aria-label="Đóng">×</button>
+        </div>
+        <form id="subsonic-form" class="space-y-2.5">
+          <input id="subsonic-url" type="url" placeholder="https://music.yourdomain.com" class="text-input w-full rounded-xl px-3 py-2 text-xs sm:text-sm" required />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="subsonic-user" type="text" placeholder="Tên đăng nhập" class="text-input rounded-xl px-3 py-2 text-xs sm:text-sm" required />
+            <input id="subsonic-pass" type="password" placeholder="Mật khẩu" class="text-input rounded-xl px-3 py-2 text-xs sm:text-sm" required />
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button id="btn-cancel-subsonic" type="button" class="pill-btn px-3 py-1.5 text-xs font-medium">Đóng</button>
+            <button type="submit" class="pill-btn active px-3.5 py-1.5 text-xs font-medium">Tải danh sách</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Inline Toast -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-[#161817] text-[#F8F6F2] text-xs px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 max-w-[90vw] truncate"></div>
+  </div>
+
+  <!-- Minimalist Frosted Sticky Mini Player -->
+  <div id="bottom-dock" class="bottom-dock fixed bottom-0 left-0 right-0 z-40 px-4 pt-2.5 hidden">
+    <div class="console-shell flex items-center justify-between gap-2.5">
+      <button id="mini-open-player" type="button" class="min-w-0 flex-1 text-left flex items-center gap-2.5">
+        <span id="mini-eq-bars" class="eq-mini-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <div class="min-w-0 flex-1">
+          <div id="mini-title" class="text-xs font-semibold text-ink-1 truncate">Âm thanh mẫu — Lo-Fi Acoustic Loop</div>
+          <div id="mini-sub" class="text-[11px] text-ink-2 truncate tabular">iPhone 13 Pro Max · 0:00</div>
+        </div>
+      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="mini-bypass" type="button" class="pill-btn px-2.5 h-8 text-[11px] font-semibold flex items-center gap-1.5" aria-label="Bật tắt EQ nhanh">
+          <span id="mini-led-eq" class="led-dot on"></span>
+          <span>EQ</span>
+        </button>
+        <button id="mini-play" type="button" class="pill-btn accent w-9 h-8 flex items-center justify-center" aria-label="Phát hoặc tạm dừng">
+          <svg id="mini-icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="ml-0.5"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          <svg id="mini-icon-pause" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+        </button>
+        <button id="mini-next" type="button" class="soft-btn w-8 h-8 flex items-center justify-center" aria-label="Bài tiếp">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dual HTML5 Audio Decks -->
+  <audio id="audio-el-a" crossorigin="anonymous" playsinline preload="metadata"></audio>
+  <audio id="audio-el-b" crossorigin="anonymous" playsinline preload="metadata"></audio>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- 1. Band & Speaker Presets ---
+      const EQ_BANDS = [
+        { freq: 32, minFreq: 20, maxFreq: 60, label: '32', type: 'lowshelf', defaultQ: 0.7 },
+        { freq: 64, minFreq: 40, maxFreq: 110, label: '64', type: 'peaking', defaultQ: 1.4 },
+        { freq: 125, minFreq: 75, maxFreq: 220, label: '125', type: 'peaking', defaultQ: 1.4 },
+        { freq: 250, minFreq: 140, maxFreq: 420, label: '250', type: 'peaking', defaultQ: 1.4 },
+        { freq: 500, minFreq: 280, maxFreq: 850, label: '500', type: 'peaking', defaultQ: 1.4 },
+        { freq: 1000, minFreq: 600, maxFreq: 1800, label: '1k', type: 'peaking', defaultQ: 1.4 },
+        { freq: 2000, minFreq: 1200, maxFreq: 3500, label: '2k', type: 'peaking', defaultQ: 1.4 },
+        { freq: 4000, minFreq: 2400, maxFreq: 6800, label: '4k', type: 'peaking', defaultQ: 1.4 },
+        { freq: 8000, minFreq: 5000, maxFreq: 12500, label: '8k', type: 'peaking', defaultQ: 1.4 },
+        { freq: 16000, minFreq: 10000, maxFreq: 19000, label: '16k', type: 'highshelf', defaultQ: 0.7 }
+      ];
+
+      const BUILTIN_PRESETS = [
+        { id: 'iphone13pm', name: 'iPhone 13 Pro Max', gains: [-6, -2, 3, 1.5, -2, -0.5, 1.5, 0.5, 2.5, 3], highpassOn: true, highpassFreq: 105, limiterOn: true, bassWarmth: 35, stereoWidth: 118 },
+        { id: 'iphone13pm_bass', name: '13 Pro Max — Bass', gains: [-5, -0.5, 4.5, 2.5, -2.5, -1, 1, 1.5, 2.5, 3], highpassOn: true, highpassFreq: 95, limiterOn: true, bassWarmth: 60, stereoWidth: 125 },
+        { id: 'iphone13pm_vocal', name: '13 Pro Max — Vocal', gains: [-6, -2.5, 1.5, 1, -1.5, 0.5, 2.5, 1.5, 2, 2.5], highpassOn: true, highpassFreq: 110, limiterOn: true, bassWarmth: 20, stereoWidth: 115 },
+        { id: 'motion_plus_ref', name: 'Motion+ — Audiophile', gains: [-2, 3.5, 2, -1, -1.5, 0, -1, -1.5, 1, 2], highpassOn: true, highpassFreq: 50, limiterOn: true, bassWarmth: 20, stereoWidth: 115 },
+        { id: 'motion_plus_bass', name: 'Motion+ — Bass', gains: [-1.5, 5, 3.5, -0.5, -2, -0.5, -0.5, 0, 2, 2.5], highpassOn: true, highpassFreq: 55, limiterOn: true, bassWarmth: 45, stereoWidth: 125 },
+        { id: 'motion_plus_vocal', name: 'Motion+ — Vocal', gains: [-2, 2, 1, -1.5, -1.5, 0.5, 0.5, -1, 1.5, 2.5], highpassOn: true, highpassFreq: 50, limiterOn: false, bassWarmth: 15, stereoWidth: 110 },
+        { id: 'bluetooth', name: 'Loa Bluetooth nhỏ', gains: [-1, 2.5, 1.5, -1.5, -1.5, 0, 1, 1.5, 2, 2.5], highpassOn: true, highpassFreq: 55, limiterOn: true, bassWarmth: 25, stereoWidth: 115 },
+        { id: 'external', name: 'Loa rời / Dàn lớn', gains: [1.5, 2, 0.5, -0.5, 0, 0, 0.5, 1, 1.5, 1.5], highpassOn: false, highpassFreq: 35, limiterOn: false, bassWarmth: 0, stereoWidth: 105 },
+        { id: 'earphone', name: 'Tai nghe In-ear', gains: [2, 1.5, 0.5, -0.5, 0, 0.5, 1, 0.5, 1.5, 2], highpassOn: false, highpassFreq: 30, limiterOn: false, bassWarmth: 10, stereoWidth: 110 },
+        { id: 'flat', name: 'Phẳng (Flat)', gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], highpassOn: false, highpassFreq: 30, limiterOn: false, bassWarmth: 0, stereoWidth: 100 }
+      ];
+
+      const STORAGE_KEY = 'acoustic_console_custom_presets_v2';
+      const SESSION_KEY = 'acoustic_console_session_v3';
+      const DB_NAME = 'acoustic_console_offline_db_v3';
+      const DB_STORE = 'tracks';
+      const MAX_IDB_FILE_BYTES = 55 * 1024 * 1024;
+      const MAX_VALID_DURATION_SEC = 86400;
+
+      // --- 2. State ---
+      function makeSnapshotFromPreset(p) {
+        return {
+          id: p.id, name: p.name, gains: [...p.gains],
+          freqs: Array.isArray(p.freqs) ? [...p.freqs] : EQ_BANDS.map((b) => b.freq),
+          qs: Array.isArray(p.qs) ? [...p.qs] : EQ_BANDS.map((b) => b.defaultQ),
+          highpassOn: p.highpassOn, highpassFreq: p.highpassFreq, limiterOn: p.limiterOn,
+          bassWarmth: p.bassWarmth || 0, stereoWidth: p.stereoWidth || 100
+        };
+      }
+
+      const state = {
+        theme: 'light',
+        oledMode: 'eq', // 'eq' | 'vu' | 'scope'
+        oledTheme: 'amber', // 'amber' | 'mcintosh' | 'phosphor'
+        activeTab: 'player',
+        activeSlot: 'A',
+        slots: {
+          A: makeSnapshotFromPreset(BUILTIN_PRESETS[0]),
+          B: makeSnapshotFromPreset(BUILTIN_PRESETS[3]) // Motion+ Audiophile ready in Slot B
+        },
+        activePresetId: 'iphone13pm',
+        activePresetName: 'iPhone 13 Pro Max',
+        gains: [...BUILTIN_PRESETS[0].gains],
+        freqs: EQ_BANDS.map((b) => b.freq),
+        qs: EQ_BANDS.map((b) => b.defaultQ),
+        selectedBand: 2,
+        eqEnabled: true,
+        autoPreamp: true,
+        manualPreampDb: 0,
+        highpassOn: true,
+        highpassFreq: 105,
+        limiterOn: true,
+        dynamicLoudnessOn: true,
+        autoLevelOn: true,
+        autoLevelDb: 0,
+        wakeLockOn: false,
+        wakeLockSentinel: null,
+        bassWarmth: 35,
+        stereoWidth: 118,
+        toneMods: { warm: false, airy: false, vocal: false, night: false },
+        volume: 0.85,
+        playbackRate: 1.0,
+        abLoopA: null,
+        abLoopB: null,
+        crossfadeSec: 2,
+        repeatMode: 'all',
+        shuffleOn: false,
+        sleepRemainingSec: 0,
+        searchQuery: '',
+        customPresets: [],
+        playlist: [
+          {
+            id: 'demo-synth',
+            title: 'Âm thanh mẫu — Lo-Fi Acoustic Loop',
+            artist: 'Bộ phát thử tích hợp (Bấm Phát để thử EQ ngay)',
+            codec: 'SYNTH',
+            artUrl: null,
+            type: 'demo',
+            url: null
+          }
+        ],
+        currentIndex: 0,
+        activeDeck: 'a',
+        isPlaying: false,
+        isSeeking: false,
+        crossfading: false,
+        draggingNodeIdx: -1,
+        swipingFaders: false,
+        pendingResumeTrackId: null,
+        pendingResumeTime: 0
+      };
+
+      // --- 3. Web Audio DSP Graph ---
+      let audioCtx = null;
+      let deckSourceA = null, deckSourceB = null, deckGainA = null, deckGainB = null;
+      let demoGainNode = null, inputBus = null, inputAnalyserNode = null;
+      let dryGainNode = null, wetGainNode = null;
+      let autoLevelNode = null, preampNode = null;
+      let highpassNode = null, highpassNode2 = null;
+      let eqFilters = [];
+      let toneWarmShelf = null, toneAirShelf = null, toneVocalPeak = null;
+      let loudLowShelf = null, loudHighShelf = null;
+      let bassLpNode = null, bassShaperNode = null, bassPostHpNode = null, bassBpNode = null, bassMixGainNode = null;
+      let sideWidthGainNode = null, limiterNode = null, sleepFadeNode = null, masterGainNode = null;
+      let analyserNode = null, analyserL = null, analyserR = null;
+      let demoTimer = null, demoStep = 0, sleepTimerInterval = null, idbInstance = null;
+
+      // OLED Visual Engine State (Ballistic VU, RTA Peak-Hold, Trail & Transitions)
+      let vuLeftSmooth = -48, vuRightSmooth = -48;
+      let vuLeftVel = 0, vuRightVel = 0;
+      let vuPeakHoldL = 0, vuPeakHoldR = 0;
+      let stereoCorrSmooth = 0.7;
+      let bassPulseSmooth = 0;
+      const FFT_BAR_COUNT = 56;
+      const fftPeaks = new Float32Array(FFT_BAR_COUNT);
+      let oledTransition = 0;
+      let oledFrameCount = 0;
+      let scopeNeedsReset = true;
+
+      // --- 4. DOM References ---
+      const audioElA = document.getElementById('audio-el-a');
+      const audioElB = document.getElementById('audio-el-b');
+      const metaThemeColor = document.getElementById('meta-theme-color');
+      const btnTheme = document.getElementById('btn-theme');
+      const iconMoon = document.getElementById('icon-moon');
+      const iconSun = document.getElementById('icon-sun');
+      const headerPresetSub = document.getElementById('header-preset-sub');
+      const navPlayer = document.getElementById('nav-player');
+      const navEq = document.getElementById('nav-eq');
+      const navLibrary = document.getElementById('nav-library');
+      const oledSection = document.getElementById('oled-section');
+      const btnOledMode = document.getElementById('btn-oled-mode');
+      const btnOledTheme = document.getElementById('btn-oled-theme');
+      const oledThemeDot = document.getElementById('oled-theme-dot');
+      const oledThemeLabel = document.getElementById('oled-theme-label');
+      const oledAxisLabels = document.getElementById('oled-axis-labels');
+      const viewPlayer = document.getElementById('view-player');
+      const viewEq = document.getElementById('view-eq');
+      const viewLibrary = document.getElementById('view-library');
+
+      const canvas = document.getElementById('analyzer-canvas');
+      const ctx2d = canvas.getContext('2d');
+      const eqGrid = document.getElementById('eq-grid');
+      const eqMagnifier = document.getElementById('eq-magnifier');
+      const presetStripQuick = document.getElementById('preset-strip-quick');
+      const presetList = document.getElementById('preset-list');
+      const playlistItems = document.getElementById('playlist-items');
+      const playlistCount = document.getElementById('playlist-count');
+      const librarySearch = document.getElementById('library-search');
+      const offlineStatus = document.getElementById('offline-status');
+
+      const albumArtImg = document.getElementById('album-art-img');
+      const albumArtFallback = document.getElementById('album-art-fallback');
+      const trackCodecBadge = document.getElementById('track-codec-badge');
+      const trackTitle = document.getElementById('track-title');
+      const trackMeta = document.getElementById('track-meta');
+      const abLoopStatus = document.getElementById('ab-loop-status');
+
+      const btnPlay = document.getElementById('btn-play');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnBack5 = document.getElementById('btn-back-5');
+      const btnFwd5 = document.getElementById('btn-fwd-5');
+      const btnShuffle = document.getElementById('btn-shuffle');
+      const btnRepeat = document.getElementById('btn-repeat');
+      const btnSpeed = document.getElementById('btn-speed');
+      const btnAbLoop = document.getElementById('btn-ab-loop');
+      const btnCrossfade = document.getElementById('btn-crossfade');
+      const btnSleep = document.getElementById('btn-sleep');
+      const btnGotoEq = document.getElementById('btn-goto-eq');
+      const seekBar = document.getElementById('seek-bar');
+      const timeCurrent = document.getElementById('time-current');
+      const timeDuration = document.getElementById('time-duration');
+      const volumeBar = document.getElementById('volume-bar');
+      const volumeVal = document.getElementById('volume-val');
+      const fileInput = document.getElementById('file-input');
+      const btnPickFilesLib = document.getElementById('btn-pick-files-lib');
+      const btnToggleUrl = document.getElementById('btn-toggle-url');
+      const urlForm = document.getElementById('url-form');
+      const urlInput = document.getElementById('url-input');
+      const btnUseDemo = document.getElementById('btn-use-demo');
+      const btnBypass = document.getElementById('btn-bypass');
+      const ledEq = document.getElementById('led-eq');
+      const labelBypass = document.getElementById('label-bypass');
+      const btnSlotA = document.getElementById('btn-slot-a');
+      const btnSlotB = document.getElementById('btn-slot-b');
+      const btnResetEq = document.getElementById('btn-reset-eq');
+      const btnSavePreset = document.getElementById('btn-save-preset');
+      const savePresetForm = document.getElementById('save-preset-form');
+      const presetNameInput = document.getElementById('preset-name-input');
+      const btnCancelPreset = document.getElementById('btn-cancel-preset');
+      const btnClearPlaylist = document.getElementById('btn-clear-playlist');
+
+      const modWarm = document.getElementById('mod-warm');
+      const modAiry = document.getElementById('mod-airy');
+      const modVocal = document.getElementById('mod-vocal');
+      const modNight = document.getElementById('mod-night');
+
+      const bottomDock = document.getElementById('bottom-dock');
+      const miniOpenPlayer = document.getElementById('mini-open-player');
+      const miniEqBars = document.getElementById('mini-eq-bars');
+      const miniTitle = document.getElementById('mini-title');
+      const miniSub = document.getElementById('mini-sub');
+      const miniBypass = document.getElementById('mini-bypass');
+      const miniLedEq = document.getElementById('mini-led-eq');
+      const miniPlay = document.getElementById('mini-play');
+      const miniIconPlay = document.getElementById('mini-icon-play');
+      const miniIconPause = document.getElementById('mini-icon-pause');
+      const miniNext = document.getElementById('mini-next');
+
+      const toggleAutoPreamp = document.getElementById('toggle-autopreamp');
+      const toggleHighpass = document.getElementById('toggle-highpass');
+      const labelHighpass = document.getElementById('label-highpass');
+      const toggleLimiter = document.getElementById('toggle-limiter');
+      const toggleLoudness = document.getElementById('toggle-loudness');
+      const toggleAutoLevel = document.getElementById('toggle-autolevel');
+      const toggleWakeLock = document.getElementById('toggle-wakelock');
+
+      const bassWarmthSlider = document.getElementById('bass-warmth-slider');
+      const bassWarmthVal = document.getElementById('bass-warmth-val');
+      const stereoWidthSlider = document.getElementById('stereo-width-slider');
+      const stereoWidthVal = document.getElementById('stereo-width-val');
+      const highpassSlider = document.getElementById('highpass-slider');
+      const highpassVal = document.getElementById('highpass-val');
+      const preampSlider = document.getElementById('preamp-slider');
+      const preampVal = document.getElementById('preamp-val');
+      const paramBandLabel = document.getElementById('param-band-label');
+      const paramFreqSlider = document.getElementById('param-freq-slider');
+      const paramFreqVal = document.getElementById('param-freq-val');
+      const paramQSlider = document.getElementById('param-q-slider');
+      const paramQVal = document.getElementById('param-q-val');
+      const btnResetBand = document.getElementById('btn-reset-band');
+
+      const oledPresetName = document.getElementById('oled-preset-name');
+      const oledPreamp = document.getElementById('oled-preamp');
+      const oledAutoLevel = document.getElementById('oled-autolevel');
+      const oledGr = document.getElementById('oled-gr');
+      const toastEl = document.getElementById('toast');
+
+      const infoModal = document.getElementById('info-modal');
+      const infoModalTitle = document.getElementById('info-modal-title');
+      const infoModalBody = document.getElementById('info-modal-body');
+      const infoModalTip = document.getElementById('info-modal-tip');
+      const btnCloseInfo = document.getElementById('btn-close-info');
+
+      const btnIoPresets = document.getElementById('btn-io-presets');
+      const ioModal = document.getElementById('io-modal');
+      const btnCloseIo = document.getElementById('btn-close-io');
+      const ioTextarea = document.getElementById('io-textarea');
+      const btnCopyJson = document.getElementById('btn-copy-json');
+      const btnDownloadJson = document.getElementById('btn-download-json');
+      const btnImportJson = document.getElementById('btn-import-json');
+
+      const btnOpenSubsonic = document.getElementById('btn-open-subsonic');
+      const subsonicModal = document.getElementById('subsonic-modal');
+      const btnCloseSubsonic = document.getElementById('btn-close-subsonic');
+      const btnCancelSubsonic = document.getElementById('btn-cancel-subsonic');
+      const subsonicForm = document.getElementById('subsonic-form');
+      const subsonicUrlInput = document.getElementById('subsonic-url');
+      const subsonicUserInput = document.getElementById('subsonic-user');
+      const subsonicPassInput = document.getElementById('subsonic-pass');
+
+      function getActiveAudio() { return state.activeDeck === 'a' ? audioElA : audioElB; }
+      function getInactiveAudio() { return state.activeDeck === 'a' ? audioElB : audioElA; }
+
+      function getSafeDuration(el) {
+        if (!el) return NaN;
+        const d = el.duration;
+        if (isFinite(d) && d > 0 && d < MAX_VALID_DURATION_SEC) return d;
+        try {
+          if (el.seekable && el.seekable.length > 0) {
+            const end = el.seekable.end(el.seekable.length - 1);
+            if (isFinite(end) && end > 0 && end < MAX_VALID_DURATION_SEC) return end;
+          }
+        } catch (e) {}
+        return NaN;
+      }
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0 || sec >= MAX_VALID_DURATION_SEC) return '--:--';
+        const total = Math.floor(sec);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        return h > 0
+          ? `${h}:${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`
+          : `${m}:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 2500);
+      }
+
+      function setSliderFill(el) {
+        if (!el) return;
+        const min = parseFloat(el.min || '0');
+        const max = parseFloat(el.max || '100');
+        const val = parseFloat(el.value || '0');
+        const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+        el.style.setProperty('--fill', `${pct.toFixed(1)}%`);
+      }
+
+      // --- 5. Theme & OLED Mode ---
+      function applyTheme(theme) {
+        state.theme = theme === 'dark' ? 'dark' : 'light';
+        const isDark = state.theme === 'dark';
+        document.body.classList.toggle('dark-theme', isDark);
+        iconMoon.classList.toggle('hidden', isDark);
+        iconSun.classList.toggle('hidden', !isDark);
+        if (metaThemeColor) metaThemeColor.setAttribute('content', isDark ? '#090B0A' : '#EDEAE4');
+        saveSessionState();
+      }
+
+      const OLED_MODES = ['eq', 'vu', 'scope'];
+      const OLED_LABELS = { eq: 'EQ', vu: 'VU', scope: 'Sóng' };
+      const OLED_THEME_ORDER = ['amber', 'mcintosh', 'phosphor'];
+      const OLED_THEMES = {
+        amber: {
+          name: 'Hổ phách',
+          primary: '#E65C35',
+          secondary: '#52D18A',
+          glow: 'rgba(230, 92, 53, 0.55)',
+          fillTop: 'rgba(230, 92, 53, 0.24)',
+          fillBot: 'rgba(230, 92, 53, 0.01)',
+          fftLow: 'rgba(82, 209, 138, 0.28)',
+          fftMid: 'rgba(245, 178, 72, 0.48)',
+          fftHigh: 'rgba(230, 92, 53, 0.78)',
+          peakCap: '#FFD7B0',
+          hpTint: 'rgba(230, 92, 53, 0.08)',
+          vuBg: 'rgba(245, 178, 72, 0.16)',
+          vuBgPeak: 'rgba(245, 152, 48, 0.30)',
+          vuArc: 'rgba(255, 224, 172, 0.36)',
+          vuRed: '#E65C35',
+          vuNeedle: '#FFF5E6',
+          scopeL: '#E65C35',
+          scopeR: '#52D18A',
+          dot: '#E65C35',
+          dotGlow: 'rgba(230, 92, 53, 0.75)'
+        },
+        mcintosh: {
+          name: 'McIntosh',
+          primary: '#38BDF8',
+          secondary: '#E0F2FE',
+          glow: 'rgba(56, 189, 248, 0.62)',
+          fillTop: 'rgba(56, 189, 248, 0.25)',
+          fillBot: 'rgba(56, 189, 248, 0.01)',
+          fftLow: 'rgba(14, 116, 144, 0.36)',
+          fftMid: 'rgba(56, 189, 248, 0.54)',
+          fftHigh: 'rgba(186, 230, 253, 0.84)',
+          peakCap: '#E0F2FE',
+          hpTint: 'rgba(56, 189, 248, 0.08)',
+          vuBg: 'rgba(14, 132, 224, 0.24)',
+          vuBgPeak: 'rgba(56, 189, 248, 0.38)',
+          vuArc: 'rgba(186, 230, 253, 0.44)',
+          vuRed: '#FB7185',
+          vuNeedle: '#F8FAFC',
+          scopeL: '#38BDF8',
+          scopeR: '#A5F3FC',
+          dot: '#38BDF8',
+          dotGlow: 'rgba(56, 189, 248, 0.8)'
+        },
+        phosphor: {
+          name: 'Phosphor',
+          primary: '#34D399',
+          secondary: '#A3E635',
+          glow: 'rgba(52, 211, 153, 0.60)',
+          fillTop: 'rgba(52, 211, 153, 0.23)',
+          fillBot: 'rgba(52, 211, 153, 0.01)',
+          fftLow: 'rgba(16, 185, 129, 0.28)',
+          fftMid: 'rgba(52, 211, 153, 0.50)',
+          fftHigh: 'rgba(163, 230, 53, 0.80)',
+          peakCap: '#D9F99D',
+          hpTint: 'rgba(52, 211, 153, 0.07)',
+          vuBg: 'rgba(34, 197, 94, 0.16)',
+          vuBgPeak: 'rgba(52, 211, 153, 0.29)',
+          vuArc: 'rgba(167, 243, 208, 0.40)',
+          vuRed: '#F97316',
+          vuNeedle: '#ECFDF5',
+          scopeL: '#34D399',
+          scopeR: '#A3E635',
+          dot: '#34D399',
+          dotGlow: 'rgba(52, 211, 153, 0.78)'
+        }
+      };
+
+      function getOledTheme() {
+        return OLED_THEMES[state.oledTheme] || OLED_THEMES.amber;
+      }
+
+      function setOledTheme(themeKey, silent = false) {
+        state.oledTheme = OLED_THEMES[themeKey] ? themeKey : 'amber';
+        const t = getOledTheme();
+        oledThemeLabel.textContent = t.name;
+        oledThemeDot.style.backgroundColor = t.dot;
+        oledThemeDot.style.boxShadow = `0 0 6px ${t.dotGlow}`;
+        oledTransition = 1.0;
+        scopeNeedsReset = true;
+        saveSessionState();
+        if (!silent) showToast(`Tông màu OLED: ${t.name}`);
+      }
+
+      function setOledMode(mode) {
+        state.oledMode = OLED_MODES.includes(mode) ? mode : 'eq';
+        btnOledMode.textContent = OLED_LABELS[state.oledMode];
+        oledAxisLabels.classList.toggle('opacity-0', state.oledMode !== 'eq');
+        oledTransition = 1.0;
+        scopeNeedsReset = true;
+        saveSessionState();
+      }
+
+      btnOledTheme.addEventListener('click', () => {
+        const nextIdx = (OLED_THEME_ORDER.indexOf(state.oledTheme) + 1) % OLED_THEME_ORDER.length;
+        setOledTheme(OLED_THEME_ORDER[nextIdx]);
+      });
+
+      btnTheme.addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        showToast(state.theme === 'dark' ? 'Đã bật giao diện Tối chuẩn OLED.' : 'Đã chuyển giao diện Sáng.');
+      });
+
+      btnOledMode.addEventListener('click', () => {
+        const nextIdx = (OLED_MODES.indexOf(state.oledMode) + 1) % OLED_MODES.length;
+        setOledMode(OLED_MODES[nextIdx]);
+      });
+
+      canvas.addEventListener('dblclick', () => {
+        const nextIdx = (OLED_MODES.indexOf(state.oledMode) + 1) % OLED_MODES.length;
+        setOledMode(OLED_MODES[nextIdx]);
+      });
+
+      // --- 6. Pure-JS Safe ID3v2 Metadata & Album Art Extractor ---
+      function decodeId3Text(bytes, encoding) {
+        try {
+          if (encoding === 1 || encoding === 2) {
+            return new TextDecoder(encoding === 1 ? 'utf-16' : 'utf-16be').decode(bytes).replace(/\0/g, '').trim();
+          }
+          return new TextDecoder(encoding === 3 ? 'utf-8' : 'iso-8859-1').decode(bytes).replace(/\0/g, '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      async function parseAudioMetadata(file) {
+        const ext = (file.name.split('.').pop() || 'AUDIO').toUpperCase().slice(0, 5);
+        const fallbackTitle = file.name.replace(/\.[^/.]+$/, '');
+        const meta = { title: fallbackTitle, artist: '', codec: ext, artDataUrl: null };
+        try {
+          const sliceSize = Math.min(file.size, 380 * 1024);
+          const buf = await file.slice(0, sliceSize).arrayBuffer();
+          const view = new DataView(buf);
+          const bytes = new Uint8Array(buf);
+          if (bytes.length < 10) return meta;
+          // Check ID3v2 header
+          if (bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) return meta;
+          const version = bytes[3];
+          const tagSize = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+          const end = Math.min(bytes.length, 10 + tagSize);
+          let offset = 10;
+
+          while (offset + 10 < end) {
+            const frameId = String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
+            if (!/^[A-Z0-9]{4}$/.test(frameId)) break;
+            let frameSize = version === 4
+              ? ((bytes[offset + 4] & 0x7f) << 21) | ((bytes[offset + 5] & 0x7f) << 14) | ((bytes[offset + 6] & 0x7f) << 7) | (bytes[offset + 7] & 0x7f)
+              : view.getUint32(offset + 4, false);
+            offset += 10;
+            if (frameSize <= 0 || offset + frameSize > end) break;
+            const frameData = bytes.subarray(offset, offset + frameSize);
+
+            if (frameId === 'TIT2' && frameSize > 1) {
+              const t = decodeId3Text(frameData.subarray(1), frameData[0]);
+              if (t) meta.title = t;
+            } else if (frameId === 'TPE1' && frameSize > 1) {
+              const a = decodeId3Text(frameData.subarray(1), frameData[0]);
+              if (a) meta.artist = a;
+            } else if (frameId === 'APIC' && !meta.artDataUrl && frameSize > 16) {
+              const enc = frameData[0];
+              let i = 1;
+              while (i < frameSize && frameData[i] !== 0) i++;
+              const mime = new TextDecoder('ascii').decode(frameData.subarray(1, i)) || 'image/jpeg';
+              i += 2; // skip null + picture type
+              if (enc === 1 || enc === 2) {
+                while (i + 1 < frameSize && !(frameData[i] === 0 && frameData[i + 1] === 0)) i += 2;
+                i += 2;
+              } else {
+                while (i < frameSize && frameData[i] !== 0) i++;
+                i += 1;
+              }
+              if (i < frameSize && (frameSize - i) < 350 * 1024) {
+                const imgBytes = frameData.subarray(i);
+                let bin = '';
+                for (let b = 0; b < imgBytes.length; b++) bin += String.fromCharCode(imgBytes[b]);
+                meta.artDataUrl = `data:${mime};base64,${btoa(bin)}`;
+              }
+            }
+            offset += frameSize;
+          }
+        } catch (e) {}
+        return meta;
+      }
+
+      // --- 7. Session Auto-Resume & IndexedDB ---
+      let saveSessionTimer = null;
+      function saveSessionState() {
+        clearTimeout(saveSessionTimer);
+        saveSessionTimer = setTimeout(() => {
+          try {
+            const currentTrack = state.playlist[state.currentIndex];
+            const el = getActiveAudio();
+            const curTime = currentTrack && currentTrack.type !== 'demo' && isFinite(el.currentTime) ? el.currentTime : 0;
+            const payload = {
+              theme: state.theme,
+              oledMode: state.oledMode,
+              oledTheme: state.oledTheme,
+              activePresetId: state.activePresetId,
+              activePresetName: state.activePresetName,
+              gains: state.gains,
+              freqs: state.freqs,
+              qs: state.qs,
+              highpassOn: state.highpassOn,
+              highpassFreq: state.highpassFreq,
+              limiterOn: state.limiterOn,
+              dynamicLoudnessOn: state.dynamicLoudnessOn,
+              autoLevelOn: state.autoLevelOn,
+              bassWarmth: state.bassWarmth,
+              stereoWidth: state.stereoWidth,
+              toneMods: state.toneMods,
+              volume: state.volume,
+              playbackRate: state.playbackRate,
+              crossfadeSec: state.crossfadeSec,
+              repeatMode: state.repeatMode,
+              shuffleOn: state.shuffleOn,
+              slots: state.slots,
+              activeSlot: state.activeSlot,
+              lastTrackId: currentTrack ? currentTrack.id : null,
+              lastTrackTime: curTime
+            };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+          } catch (e) {}
+        }, 250);
+      }
+
+      function restoreSessionState() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          if (s.theme) applyTheme(s.theme);
+          if (s.oledMode) setOledMode(s.oledMode);
+          if (s.oledTheme && OLED_THEMES[s.oledTheme]) setOledTheme(s.oledTheme, true);
+          if (Array.isArray(s.gains) && s.gains.length === 10) state.gains = s.gains;
+          if (Array.isArray(s.freqs) && s.freqs.length === 10) state.freqs = s.freqs;
+          if (Array.isArray(s.qs) && s.qs.length === 10) state.qs = s.qs;
+          if (typeof s.activePresetId === 'string') state.activePresetId = s.activePresetId;
+          if (typeof s.activePresetName === 'string') state.activePresetName = s.activePresetName;
+          if (typeof s.highpassOn === 'boolean') state.highpassOn = s.highpassOn;
+          if (typeof s.highpassFreq === 'number') state.highpassFreq = s.highpassFreq;
+          if (typeof s.limiterOn === 'boolean') state.limiterOn = s.limiterOn;
+          if (typeof s.dynamicLoudnessOn === 'boolean') state.dynamicLoudnessOn = s.dynamicLoudnessOn;
+          if (typeof s.autoLevelOn === 'boolean') state.autoLevelOn = s.autoLevelOn;
+          if (typeof s.bassWarmth === 'number') state.bassWarmth = s.bassWarmth;
+          if (typeof s.stereoWidth === 'number') state.stereoWidth = s.stereoWidth;
+          if (s.toneMods && typeof s.toneMods === 'object') state.toneMods = { ...state.toneMods, ...s.toneMods };
+          if (typeof s.volume === 'number') state.volume = Math.max(0, Math.min(1, s.volume));
+          if (typeof s.playbackRate === 'number') state.playbackRate = s.playbackRate;
+          if (typeof s.crossfadeSec === 'number') state.crossfadeSec = s.crossfadeSec;
+          if (typeof s.repeatMode === 'string') state.repeatMode = s.repeatMode;
+          if (typeof s.shuffleOn === 'boolean') state.shuffleOn = s.shuffleOn;
+          if (s.slots && s.slots.A && s.slots.B) state.slots = s.slots;
+          if (s.activeSlot === 'A' || s.activeSlot === 'B') state.activeSlot = s.activeSlot;
+          if (s.lastTrackId) {
+            state.pendingResumeTrackId = s.lastTrackId;
+            state.pendingResumeTime = typeof s.lastTrackTime === 'number' ? s.lastTrackTime : 0;
+          }
+        } catch (e) {}
+      }
+
+      function guessMimeType(filename) {
+        const ext = (filename.split('.').pop() || '').toLowerCase();
+        const map = { mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', flac: 'audio/flac', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/ogg; codecs=opus', webm: 'audio/webm', mp4: 'audio/mp4' };
+        return map[ext] || 'audio/mpeg';
+      }
+
+      function openOfflineDb() {
+        return new Promise((resolve) => {
+          try {
+            if (!('indexedDB' in window)) return resolve(null);
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: 'id' });
+            };
+            req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      async function saveTrackToDb(record, file) {
+        if (!idbInstance || file.size > MAX_IDB_FILE_BYTES) return false;
+        try {
+          const buffer = await file.arrayBuffer();
+          const mimeType = file.type || guessMimeType(file.name);
+          const tx = idbInstance.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put({ ...record, mimeType, buffer });
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function deleteTrackFromDb(id) {
+        if (!idbInstance) return;
+        try { idbInstance.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).delete(id); } catch (e) {}
+      }
+
+      function clearTracksFromDb() {
+        if (!idbInstance) return;
+        try { idbInstance.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).clear(); } catch (e) {}
+      }
+
+      async function restoreOfflineTracks() {
+        const db = await openOfflineDb();
+        if (!db) return;
+        try {
+          const req = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).getAll();
+          req.onsuccess = () => {
+            const rows = req.result || [];
+            if (rows.length > 0) {
+              rows.forEach((row) => {
+                if (row.buffer) {
+                  const blob = new Blob([row.buffer], { type: row.mimeType || 'audio/mpeg' });
+                  state.playlist.push({
+                    id: row.id, title: row.title, artist: row.artist,
+                    codec: row.codec || 'AUDIO', artUrl: row.artUrl || null,
+                    type: 'file', offline: true, url: URL.createObjectURL(blob)
+                  });
+                }
+              });
+              offlineStatus.textContent = `${rows.length} bài offline`;
+              renderPlaylist();
+
+              // Auto-resume last played track & position cleanly
+              if (state.pendingResumeTrackId) {
+                const idx = state.playlist.findIndex((t) => t.id === state.pendingResumeTrackId);
+                if (idx > 0) {
+                  selectTrack(idx, false, false);
+                  if (state.pendingResumeTime > 1) {
+                    const el = getActiveAudio();
+                    el.addEventListener('loadedmetadata', () => {
+                      const dur = getSafeDuration(el);
+                      if (isFinite(dur) && state.pendingResumeTime < dur - 1) {
+                        el.currentTime = state.pendingResumeTime;
+                      }
+                    }, { once: true });
+                  }
+                }
+                state.pendingResumeTrackId = null;
+              }
+            }
+          };
+        } catch (e) {}
+      }
+
+      function loadCustomPresets() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.customPresets = parsed;
+          }
+        } catch (e) { state.customPresets = []; }
+      }
+
+      function saveCustomPresets() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.customPresets)); } catch (e) {}
+      }
+
+      // --- 8. Tab Switching ---
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const isPlayer = tab === 'player';
+        const isEq = tab === 'eq';
+        const isLib = tab === 'library';
+
+        viewPlayer.classList.toggle('hidden', !isPlayer);
+        viewEq.classList.toggle('hidden', !isEq);
+        viewLibrary.classList.toggle('hidden', !isLib);
+        oledSection.classList.toggle('hidden', isLib && window.innerWidth < 720);
+        if (bottomDock) bottomDock.classList.toggle('hidden', isPlayer);
+
+        const activeView = isPlayer ? viewPlayer : (isEq ? viewEq : viewLibrary);
+        activeView.classList.remove('view-enter');
+        void activeView.offsetWidth;
+        activeView.classList.add('view-enter');
+
+        navPlayer.classList.toggle('active', isPlayer);
+        navEq.classList.toggle('active', isEq);
+        navLibrary.classList.toggle('active', isLib);
+        navPlayer.setAttribute('aria-selected', String(isPlayer));
+        navEq.setAttribute('aria-selected', String(isEq));
+        navLibrary.setAttribute('aria-selected', String(isLib));
+
+        requestAnimationFrame(resizeCanvas);
+      }
+
+      navPlayer.addEventListener('click', () => switchTab('player'));
+      navEq.addEventListener('click', () => switchTab('eq'));
+      navLibrary.addEventListener('click', () => switchTab('library'));
+      btnGotoEq.addEventListener('click', () => switchTab('eq'));
+      miniOpenPlayer.addEventListener('click', () => switchTab('player'));
+
+      // --- 9. Mastering-Grade Web Audio DSP Graph ---
+      function ensureAudioGraph() {
+        if (audioCtx) {
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return;
+        }
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        audioCtx.onstatechange = () => {
+          if (audioCtx && audioCtx.state === 'suspended' && state.isPlaying && document.visibilityState === 'visible') {
+            audioCtx.resume().catch(() => {});
+          }
+        };
+
+        inputBus = audioCtx.createGain();
+        demoGainNode = audioCtx.createGain();
+        demoGainNode.gain.value = 0.75;
+        demoGainNode.connect(inputBus);
+
+        deckSourceA = audioCtx.createMediaElementSource(audioElA);
+        deckSourceB = audioCtx.createMediaElementSource(audioElB);
+        deckGainA = audioCtx.createGain();
+        deckGainB = audioCtx.createGain();
+        deckGainA.gain.value = state.activeDeck === 'a' ? 1 : 0;
+        deckGainB.gain.value = state.activeDeck === 'b' ? 1 : 0;
+        deckSourceA.connect(deckGainA);
+        deckSourceB.connect(deckGainB);
+        deckGainA.connect(inputBus);
+        deckGainB.connect(inputBus);
+
+        // ITU-R BS.1770 K-Weighted Pre-Fader Metering
+        const kShelf = audioCtx.createBiquadFilter();
+        kShelf.type = 'highshelf'; kShelf.frequency.value = 1500; kShelf.gain.value = 4.0;
+        const kHp = audioCtx.createBiquadFilter();
+        kHp.type = 'highpass'; kHp.frequency.value = 38; kHp.Q.value = 0.5;
+        inputAnalyserNode = audioCtx.createAnalyser();
+        inputAnalyserNode.fftSize = 1024;
+        inputBus.connect(kShelf);
+        kShelf.connect(kHp);
+        kHp.connect(inputAnalyserNode);
+
+        // True Dry / Wet Bypass
+        dryGainNode = audioCtx.createGain();
+        wetGainNode = audioCtx.createGain();
+        dryGainNode.gain.value = state.eqEnabled ? 0 : 1;
+        wetGainNode.gain.value = state.eqEnabled ? 1 : 0;
+
+        autoLevelNode = audioCtx.createGain();
+        preampNode = audioCtx.createGain();
+
+        // LR4 24 dB/oct High-Pass
+        highpassNode = audioCtx.createBiquadFilter();
+        highpassNode.type = 'highpass'; highpassNode.Q.value = 0.7071;
+        highpassNode2 = audioCtx.createBiquadFilter();
+        highpassNode2.type = 'highpass'; highpassNode2.Q.value = 0.7071;
+
+        eqFilters = EQ_BANDS.map((band, idx) => {
+          const f = audioCtx.createBiquadFilter();
+          f.type = band.type;
+          f.frequency.value = state.freqs[idx];
+          f.Q.value = state.qs[idx];
+          f.gain.value = state.gains[idx];
+          return f;
+        });
+
+        // Non-destructive Tone Modifier nodes
+        toneWarmShelf = audioCtx.createBiquadFilter();
+        toneWarmShelf.type = 'lowshelf'; toneWarmShelf.frequency.value = 180; toneWarmShelf.gain.value = 0;
+        toneAirShelf = audioCtx.createBiquadFilter();
+        toneAirShelf.type = 'highshelf'; toneAirShelf.frequency.value = 9500; toneAirShelf.gain.value = 0;
+        toneVocalPeak = audioCtx.createBiquadFilter();
+        toneVocalPeak.type = 'peaking'; toneVocalPeak.frequency.value = 2600; toneVocalPeak.Q.value = 1.2; toneVocalPeak.gain.value = 0;
+
+        // Dynamic Loudness
+        loudLowShelf = audioCtx.createBiquadFilter();
+        loudLowShelf.type = 'lowshelf'; loudLowShelf.frequency.value = 105; loudLowShelf.gain.value = 0;
+        loudHighShelf = audioCtx.createBiquadFilter();
+        loudHighShelf.type = 'highshelf'; loudHighShelf.frequency.value = 12000; loudHighShelf.gain.value = 0;
+
+        // Stabilized Psychoacoustic Bass
+        const bassPreHp = audioCtx.createBiquadFilter();
+        bassPreHp.type = 'highpass'; bassPreHp.frequency.value = 30;
+        bassLpNode = audioCtx.createBiquadFilter();
+        bassLpNode.type = 'lowpass'; bassLpNode.frequency.value = 135; bassLpNode.Q.value = 0.707;
+        const bassCompNode = audioCtx.createDynamicsCompressor();
+        bassCompNode.threshold.value = -18; bassCompNode.knee.value = 12; bassCompNode.ratio.value = 4; bassCompNode.attack.value = 0.01; bassCompNode.release.value = 0.12;
+        bassShaperNode = audioCtx.createWaveShaper();
+        const shaperCurve = new Float32Array(2048);
+        for (let i = 0; i < 2048; i++) {
+          const x = (i * 2) / 2048 - 1;
+          shaperCurve[i] = Math.tanh(2.3 * x + 0.22 * x * x);
+        }
+        bassShaperNode.curve = shaperCurve; bassShaperNode.oversample = '2x';
+        bassPostHpNode = audioCtx.createBiquadFilter();
+        bassPostHpNode.type = 'highpass'; bassPostHpNode.frequency.value = 110;
+        bassBpNode = audioCtx.createBiquadFilter();
+        bassBpNode.type = 'bandpass'; bassBpNode.frequency.value = 180; bassBpNode.Q.value = 0.85;
+        bassMixGainNode = audioCtx.createGain(); bassMixGainNode.gain.value = 0;
+
+        // M/S Stereo Widener
+        const splitter = audioCtx.createChannelSplitter(2);
+        const merger = audioCtx.createChannelMerger(2);
+        const midGain = audioCtx.createGain(); midGain.gain.value = 0.5;
+        const sideL = audioCtx.createGain(); sideL.gain.value = 0.5;
+        const sideR = audioCtx.createGain(); sideR.gain.value = -0.5;
+        const sideHp = audioCtx.createBiquadFilter(); sideHp.type = 'highpass'; sideHp.frequency.value = 180;
+        sideWidthGainNode = audioCtx.createGain(); sideWidthGainNode.gain.value = 1.0;
+        const sideInvert = audioCtx.createGain(); sideInvert.gain.value = -1.0;
+
+        limiterNode = audioCtx.createDynamicsCompressor();
+        limiterNode.threshold.value = -2.5; limiterNode.knee.value = 6; limiterNode.ratio.value = 12; limiterNode.attack.value = 0.003; limiterNode.release.value = 0.15;
+
+        sleepFadeNode = audioCtx.createGain();
+        masterGainNode = audioCtx.createGain();
+
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 2048; analyserNode.smoothingTimeConstant = 0.82;
+
+        // Stereo VU Meter Split Analysers
+        const vuSplit = audioCtx.createChannelSplitter(2);
+        analyserL = audioCtx.createAnalyser(); analyserL.fftSize = 512;
+        analyserR = audioCtx.createAnalyser(); analyserR.fftSize = 512;
+
+        // Wire Dry
+        inputBus.connect(dryGainNode);
+        dryGainNode.connect(sleepFadeNode);
+
+        // Wire Wet
+        inputBus.connect(autoLevelNode);
+        autoLevelNode.connect(preampNode);
+
+        autoLevelNode.connect(bassPreHp);
+        bassPreHp.connect(bassLpNode);
+        bassLpNode.connect(bassCompNode);
+        bassCompNode.connect(bassShaperNode);
+        bassShaperNode.connect(bassPostHpNode);
+        bassPostHpNode.connect(bassBpNode);
+        bassBpNode.connect(bassMixGainNode);
+        bassMixGainNode.connect(preampNode);
+
+        preampNode.connect(highpassNode);
+        highpassNode.connect(highpassNode2);
+        let prev = highpassNode2;
+        for (const f of eqFilters) { prev.connect(f); prev = f; }
+        prev.connect(toneWarmShelf);
+        toneWarmShelf.connect(toneAirShelf);
+        toneAirShelf.connect(toneVocalPeak);
+        toneVocalPeak.connect(loudLowShelf);
+        loudLowShelf.connect(loudHighShelf);
+
+        loudHighShelf.connect(splitter);
+        splitter.connect(midGain, 0); splitter.connect(midGain, 1);
+        splitter.connect(sideL, 0); splitter.connect(sideR, 1);
+        sideL.connect(sideHp); sideR.connect(sideHp);
+        sideHp.connect(sideWidthGainNode); sideWidthGainNode.connect(sideInvert);
+
+        midGain.connect(merger, 0, 0); sideWidthGainNode.connect(merger, 0, 0);
+        midGain.connect(merger, 0, 1); sideInvert.connect(merger, 0, 1);
+
+        merger.connect(limiterNode);
+        limiterNode.connect(wetGainNode);
+        wetGainNode.connect(sleepFadeNode);
+
+        sleepFadeNode.connect(masterGainNode);
+        masterGainNode.connect(analyserNode);
+        masterGainNode.connect(vuSplit);
+        vuSplit.connect(analyserL, 0);
+        vuSplit.connect(analyserR, 1);
+        analyserNode.connect(audioCtx.destination);
+
+        applyDspParameters();
+      }
+
+      function computeEffectivePreampDb() {
+        if (!state.eqEnabled) return 0;
+        let autoOffset = 0;
+        if (state.autoPreamp) {
+          const maxBoost = Math.max(0, ...state.gains);
+          const modExtra = (state.toneMods.warm ? 1.5 : 0) + (state.toneMods.airy ? 1.2 : 0) + (state.toneMods.vocal ? 1.2 : 0);
+          autoOffset = -maxBoost - (state.bassWarmth > 20 ? 0.5 : 0) - modExtra * 0.5;
+        }
+        return autoOffset + state.manualPreampDb;
+      }
+
+      function dbToLinear(db) { return Math.pow(10, db / 20); }
+
+      function applyDspParameters() {
+        const effPreampDb = computeEffectivePreampDb();
+        oledPreamp.textContent = `${effPreampDb >= 0 ? '+' : ''}${effPreampDb.toFixed(1)}`;
+        // Keep active A/B slot synced
+        state.slots[state.activeSlot] = {
+          id: state.activePresetId, name: state.activePresetName,
+          gains: [...state.gains], freqs: [...state.freqs], qs: [...state.qs],
+          highpassOn: state.highpassOn, highpassFreq: state.highpassFreq,
+          limiterOn: state.limiterOn, bassWarmth: state.bassWarmth, stereoWidth: state.stereoWidth
+        };
+        saveSessionState();
+
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        dryGainNode.gain.setTargetAtTime(state.eqEnabled ? 0 : 1, now, 0.015);
+        wetGainNode.gain.setTargetAtTime(state.eqEnabled ? 1 : 0, now, 0.015);
+        preampNode.gain.setTargetAtTime(dbToLinear(effPreampDb), now, 0.015);
+
+        if (!state.autoLevelOn) {
+          state.autoLevelDb = 0;
+          autoLevelNode.gain.setTargetAtTime(1.0, now, 0.08);
+          oledAutoLevel.textContent = 'Off';
+        }
+
+        const hpFreq = state.highpassOn ? state.highpassFreq : 10;
+        highpassNode.frequency.setTargetAtTime(hpFreq, now, 0.015);
+        highpassNode2.frequency.setTargetAtTime(hpFreq, now, 0.015);
+
+        eqFilters.forEach((filter, idx) => {
+          filter.frequency.setTargetAtTime(state.freqs[idx], now, 0.015);
+          filter.Q.setTargetAtTime(state.qs[idx], now, 0.015);
+          filter.gain.setTargetAtTime(state.gains[idx], now, 0.015);
+        });
+
+        // Non-destructive 1-tap Tone Modifiers
+        toneWarmShelf.gain.setTargetAtTime((state.toneMods.warm ? 2.5 : 0) + (state.toneMods.night ? 1.5 : 0), now, 0.02);
+        toneAirShelf.gain.setTargetAtTime((state.toneMods.airy ? 2.5 : 0) + (state.toneMods.night ? -1.5 : 0), now, 0.02);
+        toneVocalPeak.gain.setTargetAtTime(state.toneMods.vocal ? 2.5 : 0, now, 0.02);
+
+        if (state.dynamicLoudnessOn && state.volume < 0.5) {
+          const factor = (0.5 - state.volume) / 0.5;
+          loudLowShelf.gain.setTargetAtTime(factor * 4.5, now, 0.03);
+          loudHighShelf.gain.setTargetAtTime(factor * 3.0, now, 0.03);
+        } else {
+          loudLowShelf.gain.setTargetAtTime(0, now, 0.03);
+          loudHighShelf.gain.setTargetAtTime(0, now, 0.03);
+        }
+
+        bassMixGainNode.gain.setTargetAtTime((state.bassWarmth / 100) * 0.42, now, 0.02);
+        sideWidthGainNode.gain.setTargetAtTime(state.stereoWidth / 100, now, 0.02);
+
+        if (state.limiterOn || state.toneMods.night) {
+          limiterNode.threshold.setTargetAtTime(state.toneMods.night ? -12 : -2.5, now, 0.02);
+          limiterNode.ratio.setTargetAtTime(state.toneMods.night ? 6 : 12, now, 0.02);
+        } else {
+          limiterNode.threshold.setTargetAtTime(0, now, 0.02);
+          limiterNode.ratio.setTargetAtTime(1, now, 0.02);
+        }
+
+        masterGainNode.gain.setTargetAtTime(state.volume, now, 0.015);
+      }
+
+      // --- 10. Built-in Acoustic Synth Demo ---
+      const CHORDS = [
+        [130.81, 196.00, 246.94, 293.66, 329.63],
+        [110.00, 164.81, 196.00, 246.94, 293.66],
+        [87.31, 174.61, 220.00, 261.63, 329.63],
+        [98.00, 196.00, 246.94, 293.66, 392.00]
+      ];
+
+      function triggerDemoBeat() {
+        if (!audioCtx || !state.isPlaying) return;
+        const currentTrack = state.playlist[state.currentIndex];
+        if (!currentTrack || currentTrack.type !== 'demo') return;
+        const now = audioCtx.currentTime;
+        const stepInBar = demoStep % 8;
+        const chord = CHORDS[Math.floor(demoStep / 8) % CHORDS.length];
+
+        if (stepInBar === 0 || stepInBar === 4) {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(135, now); osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+          g.gain.setValueAtTime(0.42, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(g); g.connect(demoGainNode); osc.start(now); osc.stop(now + 0.3);
+        }
+
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.045);
+        const nb = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const d = nb.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+        const noise = audioCtx.createBufferSource(); noise.buffer = nb;
+        const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7500;
+        const hg = audioCtx.createGain(); hg.gain.setValueAtTime(stepInBar % 2 === 0 ? 0.08 : 0.04, now); hg.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        noise.connect(hp); hp.connect(hg); hg.connect(demoGainNode); noise.start(now);
+
+        if (stepInBar === 0) {
+          chord.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+            osc.type = i === 0 ? 'triangle' : 'sine'; osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(i === 0 ? 0.18 : 0.075, now + 0.04); g.gain.exponentialRampToValueAtTime(0.001, now + 2.1);
+            osc.connect(g); g.connect(demoGainNode); osc.start(now); osc.stop(now + 2.15);
+          });
+        }
+        if (stepInBar === 2 || stepInBar === 6) {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(chord[stepInBar === 2 ? 3 : 4] * 2, now);
+          g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(g); g.connect(demoGainNode); osc.start(now); osc.stop(now + 0.5);
+        }
+        demoStep++;
+      }
+
+      function startDemoLoop() {
+        stopDemoLoop();
+        triggerDemoBeat();
+        demoTimer = setInterval(triggerDemoBeat, Math.round(310 / state.playbackRate));
+      }
+      function stopDemoLoop() { if (demoTimer) { clearInterval(demoTimer); demoTimer = null; } }
+
+      // --- 11. Playback, Speed, A-B Loop, Crossfade & Media Session ---
+      function applyPlaybackRate() {
+        audioElA.playbackRate = state.playbackRate;
+        audioElB.playbackRate = state.playbackRate;
+        if ('preservesPitch' in audioElA) { audioElA.preservesPitch = true; audioElB.preservesPitch = true; }
+        const rateStr = Number.isInteger(state.playbackRate) ? `${state.playbackRate}.0` : String(parseFloat(state.playbackRate.toFixed(2)));
+        btnSpeed.textContent = `${rateStr}x`;
+        btnSpeed.classList.toggle('active', state.playbackRate !== 1.0);
+        if (state.isPlaying && state.playlist[state.currentIndex]?.type === 'demo') startDemoLoop();
+        saveSessionState();
+      }
+
+      function clearAbLoop() {
+        state.abLoopA = null;
+        state.abLoopB = null;
+        btnAbLoop.textContent = 'A-B';
+        btnAbLoop.classList.remove('active');
+        abLoopStatus.textContent = '';
+      }
+
+      function updateMediaSession() {
+        if (!('mediaSession' in navigator)) return;
+        const track = state.playlist[state.currentIndex];
+        if (!track) return;
+        try {
+          const metaObj = { title: track.title, artist: track.artist || 'Acoustic Console', album: state.activePresetName };
+          if (track.artUrl) metaObj.artwork = [{ src: track.artUrl, sizes: '512x512', type: 'image/jpeg' }];
+          navigator.mediaSession.metadata = new MediaMetadata(metaObj);
+          navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
+        } catch (e) {}
+      }
+
+      function setupMediaSessionHandlers() {
+        if (!('mediaSession' in navigator)) return;
+        try {
+          navigator.mediaSession.setActionHandler('play', () => playCurrent());
+          navigator.mediaSession.setActionHandler('pause', () => pauseCurrent());
+          navigator.mediaSession.setActionHandler('previoustrack', () => playPrevTrack());
+          navigator.mediaSession.setActionHandler('nexttrack', () => playNextTrack(false));
+          navigator.mediaSession.setActionHandler('seekbackward', () => seekBySeconds(-5));
+          navigator.mediaSession.setActionHandler('seekforward', () => seekBySeconds(5));
+        } catch (e) {}
+      }
+
+      function seekBySeconds(delta) {
+        const track = state.playlist[state.currentIndex];
+        if (!track || track.type === 'demo') { showToast('Chọn tệp nhạc từ máy để tua ±5 giây.'); return; }
+        const el = getActiveAudio();
+        const cur = isFinite(el.currentTime) ? el.currentTime : 0;
+        const safeDur = getSafeDuration(el);
+        let nextTime = Math.max(0, cur + delta);
+        if (isFinite(safeDur) && safeDur > 0) {
+          nextTime = Math.min(safeDur - 0.1, nextTime);
+          seekBar.value = String(Math.min(100, (nextTime / safeDur) * 100));
+          setSliderFill(seekBar);
+        }
+        try {
+          el.currentTime = nextTime;
+          timeCurrent.textContent = formatTime(nextTime);
+          miniSub.textContent = `${state.activePresetName} · ${formatTime(nextTime)}`;
+        } catch (e) {}
+      }
+
+      function syncPlayButtonUI() {
+        iconPlay.classList.toggle('hidden', state.isPlaying);
+        iconPause.classList.toggle('hidden', !state.isPlaying);
+        miniIconPlay.classList.toggle('hidden', state.isPlaying);
+        miniIconPause.classList.toggle('hidden', !state.isPlaying);
+        if (miniEqBars) miniEqBars.classList.toggle('playing', state.isPlaying);
+      }
+
+      function getNextIndex() {
+        if (state.playlist.length <= 1) return 0;
+        if (state.shuffleOn) {
+          let c = state.currentIndex;
+          while (c === state.currentIndex) c = Math.floor(Math.random() * state.playlist.length);
+          return c;
+        }
+        return (state.currentIndex + 1) % state.playlist.length;
+      }
+
+      function playPrevTrack() {
+        if (state.playlist.length === 0) return;
+        selectTrack((state.currentIndex - 1 + state.playlist.length) % state.playlist.length, true, false);
+      }
+
+      function playNextTrack(useCrossfade) {
+        if (state.playlist.length === 0) return;
+        if (state.repeatMode === 'one' && useCrossfade) {
+          const el = getActiveAudio(); el.currentTime = 0; el.play().catch(() => {}); return;
+        }
+        if (!state.shuffleOn && state.repeatMode === 'off' && state.currentIndex === state.playlist.length - 1) {
+          pauseCurrent(); return;
+        }
+        selectTrack(getNextIndex(), true, useCrossfade);
+      }
+
+      async function playCurrent() {
+        ensureAudioGraph();
+        if (sleepFadeNode && audioCtx) sleepFadeNode.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.05);
+        const track = state.playlist[state.currentIndex];
+        if (!track) return;
+
+        if (track.type === 'demo') {
+          audioElA.pause(); audioElB.pause();
+          state.isPlaying = true;
+          startDemoLoop();
+          syncPlayButtonUI(); updateMediaSession();
+          return;
+        }
+
+        stopDemoLoop();
+        const activeEl = getActiveAudio();
+        if (activeEl.src !== track.url) activeEl.src = track.url;
+        activeEl.playbackRate = state.playbackRate;
+        if (deckGainA && deckGainB && audioCtx) {
+          const now = audioCtx.currentTime;
+          deckGainA.gain.setTargetAtTime(state.activeDeck === 'a' ? 1 : 0, now, 0.02);
+          deckGainB.gain.setTargetAtTime(state.activeDeck === 'b' ? 1 : 0, now, 0.02);
+        }
+        try {
+          await activeEl.play();
+          state.isPlaying = true;
+          syncPlayButtonUI(); updateMediaSession();
+        } catch (err) {
+          state.isPlaying = false;
+          syncPlayButtonUI();
+          showToast('Không thể phát tệp này.');
+        }
+      }
+
+      function pauseCurrent() {
+        stopDemoLoop();
+        audioElA.pause(); audioElB.pause();
+        state.isPlaying = false;
+        syncPlayButtonUI(); updateMediaSession(); saveSessionState();
+      }
+
+      function updateTrackHeaderUI(track) {
+        trackTitle.textContent = track.title;
+        trackMeta.textContent = track.artist;
+        trackCodecBadge.textContent = track.codec || 'AUDIO';
+        miniTitle.textContent = track.title;
+        miniSub.textContent = `${state.activePresetName} · 0:00`;
+        if (track.artUrl) {
+          albumArtImg.src = track.artUrl;
+          albumArtImg.classList.remove('hidden');
+          albumArtFallback.classList.add('hidden');
+        } else {
+          albumArtImg.classList.add('hidden');
+          albumArtFallback.classList.remove('hidden');
+        }
+      }
+
+      function selectTrack(index, autoPlay, allowCrossfade) {
+        if (index < 0 || index >= state.playlist.length) return;
+        const prevTrack = state.playlist[state.currentIndex];
+        const nextTrack = state.playlist[index];
+        const canXfade = Boolean(
+          allowCrossfade && state.crossfadeSec > 0 && state.isPlaying && audioCtx &&
+          prevTrack && prevTrack.type !== 'demo' && nextTrack && nextTrack.type !== 'demo'
+        );
+
+        state.currentIndex = index;
+        state.crossfading = false;
+        state.autoLevelDb = 0;
+        clearAbLoop();
+        updateTrackHeaderUI(nextTrack);
+        saveSessionState();
+
+        if (nextTrack.type === 'demo') {
+          audioElA.pause(); audioElB.pause();
+          seekBar.value = '0'; setSliderFill(seekBar); seekBar.disabled = true;
+          timeCurrent.textContent = '0:00'; timeDuration.textContent = 'Vòng lặp thử nghiệm';
+          renderPlaylist();
+          if (autoPlay) playCurrent(); else pauseCurrent();
+          return;
+        }
+
+        stopDemoLoop();
+        seekBar.disabled = false;
+
+        if (canXfade) {
+          const outEl = getActiveAudio(), inEl = getInactiveAudio();
+          const outGain = state.activeDeck === 'a' ? deckGainA : deckGainB;
+          const inGain = state.activeDeck === 'a' ? deckGainB : deckGainA;
+
+          state.activeDeck = state.activeDeck === 'a' ? 'b' : 'a';
+          inEl.src = nextTrack.url;
+          inEl.playbackRate = state.playbackRate;
+          inEl.currentTime = 0;
+
+          const now = audioCtx.currentTime, dur = state.crossfadeSec;
+          inGain.gain.cancelScheduledValues(now); inGain.gain.setValueAtTime(0.001, now); inGain.gain.linearRampToValueAtTime(1.0, now + dur);
+          outGain.gain.cancelScheduledValues(now); outGain.gain.setValueAtTime(outGain.gain.value || 1.0, now); outGain.gain.linearRampToValueAtTime(0.001, now + dur);
+
+          inEl.play().then(() => {
+            state.isPlaying = true; syncPlayButtonUI(); updateMediaSession();
+            setTimeout(() => { if (getInactiveAudio() === outEl) outEl.pause(); }, dur * 1000 + 150);
+          }).catch(() => showToast('Không thể chuyển mượt sang bài tiếp theo.'));
+          renderPlaylist();
+          return;
+        }
+
+        audioElA.pause(); audioElB.pause();
+        const activeEl = getActiveAudio();
+        activeEl.src = nextTrack.url;
+        activeEl.playbackRate = state.playbackRate;
+        activeEl.load();
+        seekBar.value = '0'; setSliderFill(seekBar);
+        timeCurrent.textContent = '0:00'; timeDuration.textContent = '--:--';
+        renderPlaylist();
+
+        if (autoPlay) playCurrent(); else pauseCurrent();
+      }
+
+      function attachDeckEvents(el, deckId) {
+        function refreshTimeUI() {
+          if (state.activeDeck !== deckId || state.isSeeking) return;
+          const cur = isFinite(el.currentTime) ? el.currentTime : 0;
+
+          // Enforce A-B Section Loop
+          if (state.abLoopA !== null && state.abLoopB !== null && cur >= state.abLoopB) {
+            el.currentTime = state.abLoopA;
+            return;
+          }
+
+          const safeDur = getSafeDuration(el);
+          const curStr = formatTime(cur);
+          timeCurrent.textContent = curStr;
+          miniSub.textContent = `${state.activePresetName} · ${curStr}`;
+
+          if (isFinite(safeDur) && safeDur > 0) {
+            seekBar.disabled = false;
+            seekBar.value = String(Math.min(100, (cur / safeDur) * 100));
+            setSliderFill(seekBar);
+            timeDuration.textContent = formatTime(safeDur);
+
+            const remaining = safeDur - cur;
+            if (
+              state.crossfadeSec > 0 && !state.crossfading && state.abLoopB === null &&
+              state.playlist.length > 1 && safeDur > state.crossfadeSec + 3 &&
+              remaining <= state.crossfadeSec && remaining > 0.2
+            ) {
+              state.crossfading = true;
+              playNextTrack(true);
+            }
+          } else {
+            timeDuration.textContent = 'Đang phát';
+            seekBar.value = '0'; setSliderFill(seekBar);
+          }
+        }
+        el.addEventListener('timeupdate', refreshTimeUI);
+        el.addEventListener('loadedmetadata', refreshTimeUI);
+        el.addEventListener('durationchange', refreshTimeUI);
+        el.addEventListener('ended', () => {
+          if (state.activeDeck !== deckId || state.crossfading) return;
+          playNextTrack(false);
+        });
+      }
+      attachDeckEvents(audioElA, 'a');
+      attachDeckEvents(audioElB, 'b');
+
+      // Sleep Timer & Wake Lock
+      const SLEEP_STEPS = [0, 15, 30, 60];
+      let sleepStepIdx = 0;
+
+      function cycleSleepTimer() {
+        sleepStepIdx = (sleepStepIdx + 1) % SLEEP_STEPS.length;
+        const mins = SLEEP_STEPS[sleepStepIdx];
+        clearInterval(sleepTimerInterval); sleepTimerInterval = null;
+        if (sleepFadeNode && audioCtx) sleepFadeNode.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.05);
+        if (mins === 0) {
+          state.sleepRemainingSec = 0;
+          btnSleep.textContent = 'Hẹn giờ'; btnSleep.classList.remove('active');
+          showToast('Đã tắt hẹn giờ ngủ.');
+          return;
+        }
+        state.sleepRemainingSec = mins * 60;
+        btnSleep.classList.add('active');
+        updateSleepButtonLabel();
+        showToast(`Tự tắt nhạc sau ${mins} phút.`);
+        sleepTimerInterval = setInterval(() => {
+          state.sleepRemainingSec--;
+          if (state.sleepRemainingSec <= 30 && state.sleepRemainingSec > 0 && sleepFadeNode && audioCtx) {
+            sleepFadeNode.gain.setTargetAtTime(Math.max(0.02, state.sleepRemainingSec / 30), audioCtx.currentTime, 0.2);
+          }
+          if (state.sleepRemainingSec <= 0) {
+            clearInterval(sleepTimerInterval); sleepTimerInterval = null; sleepStepIdx = 0;
+            btnSleep.textContent = 'Hẹn giờ'; btnSleep.classList.remove('active');
+            pauseCurrent();
+            if (sleepFadeNode && audioCtx) sleepFadeNode.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.05);
+            showToast('Hết giờ hẹn — Đã tạm dừng.');
+          } else updateSleepButtonLabel();
+        }, 1000);
+      }
+
+      function updateSleepButtonLabel() {
+        const m = Math.floor(state.sleepRemainingSec / 60), s = state.sleepRemainingSec % 60;
+        btnSleep.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      async function toggleScreenWakeLock() {
+        if (!('wakeLock' in navigator)) { showToast('Trình duyệt không hỗ trợ giữ sáng màn hình.'); return; }
+        if (state.wakeLockOn && state.wakeLockSentinel) {
+          try { await state.wakeLockSentinel.release(); } catch (e) {}
+          state.wakeLockSentinel = null; state.wakeLockOn = false; syncSwitchUI();
+          showToast('Đã tắt giữ sáng màn hình.');
+        } else {
+          try {
+            state.wakeLockSentinel = await navigator.wakeLock.request('screen');
+            state.wakeLockOn = true;
+            state.wakeLockSentinel.addEventListener('release', () => { state.wakeLockOn = false; syncSwitchUI(); });
+            syncSwitchUI(); showToast('Đang giữ sáng màn hình.');
+          } catch (e) { state.wakeLockOn = false; syncSwitchUI(); showToast('Không thể kích hoạt giữ sáng lúc này.'); }
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && audioCtx && audioCtx.state === 'suspended' && state.isPlaying) {
+          audioCtx.resume().catch(() => {});
+        }
+      });
+
+      // --- 12. UI Rendering, 1-Stroke Swipe EQ & Queue Management ---
+      function formatFreqShort(hz) {
+        return hz >= 1000 ? `${(hz / 1000).toFixed(hz % 1000 === 0 ? 0 : 1)}k` : `${Math.round(hz)}`;
+      }
+
+      function showEqMagnifier(idx) {
+        eqMagnifier.textContent = `${Math.round(state.freqs[idx])} Hz · ${state.gains[idx] > 0 ? '+' : ''}${state.gains[idx].toFixed(1)} dB`;
+        eqMagnifier.classList.remove('hidden');
+      }
+
+      function hideEqMagnifier() { eqMagnifier.classList.add('hidden'); }
+
+      function syncParametricInspector() {
+        const idx = state.selectedBand, bandDef = EQ_BANDS[idx], f = state.freqs[idx], q = state.qs[idx];
+        paramBandLabel.textContent = `${Math.round(f)} Hz`;
+        paramFreqSlider.min = String(bandDef.minFreq);
+        paramFreqSlider.max = String(bandDef.maxFreq);
+        paramFreqSlider.value = String(Math.round(f));
+        paramFreqVal.textContent = `${Math.round(f)} Hz`;
+        paramQSlider.value = q.toFixed(1);
+        paramQSlider.disabled = bandDef.type !== 'peaking';
+        paramQVal.textContent = bandDef.type === 'peaking' ? `Q ${q.toFixed(1)}` : 'Shelf';
+        setSliderFill(paramFreqSlider); setSliderFill(paramQSlider);
+        eqGrid.querySelectorAll('.band-col').forEach((col, i) => col.classList.toggle('selected-band', i === idx));
+      }
+
+      function renderEqFaders() {
+        eqGrid.innerHTML = '';
+        EQ_BANDS.forEach((_, idx) => {
+          const val = state.gains[idx];
+          const col = document.createElement('div');
+          col.className = `band-col flex flex-col items-center select-none py-1 transition-colors ${idx === state.selectedBand ? 'selected-band' : ''}`;
+          col.dataset.colIdx = String(idx);
+          col.innerHTML = `
+            <span id="eq-val-${idx}" class="text-[10.5px] font-semibold tabular mb-1 ${val !== 0 ? 'text-[#D94E28]' : 'text-ink-2'}">${val > 0 ? '+' : ''}${val.toFixed(1)}</span>
+            <div class="fader-track-wrap" data-wrap-band="${idx}">
+              <div class="fader-zero-line"></div>
+              <input type="range" min="-12" max="12" step="0.5" value="${val}" data-band="${idx}" class="eq-fader" aria-label="Dải ${Math.round(state.freqs[idx])} Hz" />
+            </div>
+            <button type="button" data-select-band="${idx}" class="text-[10.5px] font-medium text-ink-1 mt-1 tabular px-1 rounded">${formatFreqShort(state.freqs[idx])}</button>
+          `;
+          eqGrid.appendChild(col);
+        });
+
+        eqGrid.querySelectorAll('.eq-fader').forEach((slider) => {
+          slider.addEventListener('pointerdown', (e) => {
+            const idx = Number(e.target.dataset.band);
+            state.selectedBand = idx;
+            syncParametricInspector();
+            showEqMagnifier(idx);
+          });
+          slider.addEventListener('input', (e) => {
+            const idx = Number(e.target.dataset.band);
+            state.selectedBand = idx;
+            state.gains[idx] = parseFloat(e.target.value);
+            state.activePresetId = 'custom'; state.activePresetName = 'Tùy chỉnh';
+            oledPresetName.textContent = 'Tùy chỉnh';
+            headerPresetSub.textContent = 'Tùy chỉnh · LR4 24dB · K-LUFS';
+            syncFaderValuesOnly(); syncParametricInspector(); renderPresets(); applyDspParameters();
+            showEqMagnifier(idx);
+          });
+          slider.addEventListener('pointerup', hideEqMagnifier);
+          slider.addEventListener('pointercancel', hideEqMagnifier);
+          slider.addEventListener('dblclick', (e) => {
+            const idx = Number(e.target.dataset.band);
+            state.gains[idx] = 0; syncFaderValuesOnly(); applyDspParameters();
+          });
+        });
+
+        eqGrid.querySelectorAll('[data-select-band]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            state.selectedBand = Number(e.target.dataset.selectBand);
+            syncParametricInspector();
+          });
+        });
+
+        syncParametricInspector();
+      }
+
+      // 1-Stroke Swipe EQ Drawing across the 10 columns
+      eqGrid.addEventListener('pointermove', (e) => {
+        if (e.buttons !== 1) return;
+        const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+        const wrap = targetEl && targetEl.closest ? targetEl.closest('[data-wrap-band]') : null;
+        if (!wrap) return;
+        const idx = Number(wrap.dataset.wrapBand);
+        const rect = wrap.getBoundingClientRect();
+        const ratio = 1 - Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const db = Math.round((-12 + ratio * 24) * 2) / 2;
+        if (state.gains[idx] !== db) {
+          state.selectedBand = idx;
+          state.gains[idx] = db;
+          state.activePresetId = 'custom'; state.activePresetName = 'Tùy chỉnh';
+          oledPresetName.textContent = 'Tùy chỉnh';
+          syncFaderValuesOnly(); syncParametricInspector(); applyDspParameters();
+          showEqMagnifier(idx);
+        }
+      });
+      window.addEventListener('pointerup', hideEqMagnifier);
+
+      function syncFaderValuesOnly() {
+        EQ_BANDS.forEach((_, idx) => {
+          const val = state.gains[idx];
+          const slider = eqGrid.querySelector(`input[data-band="${idx}"]`);
+          const lbl = document.getElementById(`eq-val-${idx}`);
+          const freqBtn = eqGrid.querySelector(`[data-select-band="${idx}"]`);
+          if (slider) slider.value = String(val);
+          if (lbl) {
+            lbl.textContent = `${val > 0 ? '+' : ''}${val.toFixed(1)}`;
+            lbl.className = `text-[10.5px] font-semibold tabular mb-1 ${val !== 0 ? 'text-[#D94E28]' : 'text-ink-2'}`;
+          }
+          if (freqBtn) freqBtn.textContent = formatFreqShort(state.freqs[idx]);
+        });
+      }
+
+      function applyPreset(preset) {
+        state.activePresetId = preset.id;
+        state.activePresetName = preset.name;
+        state.gains = [...preset.gains];
+        state.freqs = Array.isArray(preset.freqs) ? [...preset.freqs] : EQ_BANDS.map((b) => b.freq);
+        state.qs = Array.isArray(preset.qs) ? [...preset.qs] : EQ_BANDS.map((b) => b.defaultQ);
+        state.highpassOn = preset.highpassOn;
+        state.highpassFreq = preset.highpassFreq;
+        state.limiterOn = preset.limiterOn;
+        state.bassWarmth = typeof preset.bassWarmth === 'number' ? preset.bassWarmth : 0;
+        state.stereoWidth = typeof preset.stereoWidth === 'number' ? preset.stereoWidth : 100;
+
+        oledPresetName.textContent = preset.name;
+        headerPresetSub.textContent = `${preset.name} · LR4 24dB · K-LUFS`;
+        highpassSlider.value = String(state.highpassFreq); highpassVal.textContent = `${state.highpassFreq} Hz`;
+        bassWarmthSlider.value = String(state.bassWarmth); bassWarmthVal.textContent = `${state.bassWarmth}%`;
+        stereoWidthSlider.value = String(state.stereoWidth); stereoWidthVal.textContent = `${state.stereoWidth}%`;
+        syncFaderValuesOnly(); syncParametricInspector(); syncSwitchUI(); renderPresets(); applyDspParameters();
+        [bassWarmthSlider, stereoWidthSlider, highpassSlider, preampSlider, paramFreqSlider, paramQSlider].forEach(setSliderFill);
+      }
+
+      function renderPresets() {
+        const all = [...BUILTIN_PRESETS, ...state.customPresets];
+        presetStripQuick.innerHTML = '';
+        presetList.innerHTML = '';
+
+        all.forEach((p) => {
+          const qBtn = document.createElement('button');
+          qBtn.type = 'button';
+          qBtn.className = `pill-btn px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${state.activePresetId === p.id ? 'active' : ''}`;
+          qBtn.textContent = p.name;
+          qBtn.addEventListener('click', () => { applyPreset(p); showToast(`Đã chọn: ${p.name}`); });
+          presetStripQuick.appendChild(qBtn);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'inline-flex items-center';
+          const fBtn = document.createElement('button');
+          fBtn.type = 'button';
+          fBtn.className = `pill-btn px-3 py-1.5 text-xs font-medium ${state.activePresetId === p.id ? 'active' : ''}`;
+          fBtn.textContent = p.name;
+          fBtn.addEventListener('click', () => { applyPreset(p); showToast(`Đã chọn: ${p.name}`); });
+          wrap.appendChild(fBtn);
+
+          if (p.custom) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'ml-1 text-xs text-ink-2 hover:text-[#D94E28] px-1';
+            del.textContent = '×';
+            del.addEventListener('click', () => {
+              state.customPresets = state.customPresets.filter((item) => item.id !== p.id);
+              saveCustomPresets();
+              if (state.activePresetId === p.id) { state.activePresetId = 'custom'; state.activePresetName = 'Tùy chỉnh'; oledPresetName.textContent = 'Tùy chỉnh'; }
+              renderPresets(); showToast(`Đã xóa ${p.name}`);
+            });
+            wrap.appendChild(del);
+          }
+          presetList.appendChild(wrap);
+        });
+      }
+
+      function syncSwitchUI() {
+        btnBypass.setAttribute('aria-pressed', String(!state.eqEnabled));
+        ledEq.className = state.eqEnabled ? 'led-dot on' : 'led-dot';
+        miniLedEq.className = state.eqEnabled ? 'led-dot on' : 'led-dot';
+        labelBypass.textContent = state.eqEnabled ? 'EQ bật' : 'Âm gốc';
+
+        btnSlotA.classList.toggle('active', state.activeSlot === 'A');
+        btnSlotB.classList.toggle('active', state.activeSlot === 'B');
+
+        modWarm.classList.toggle('active', state.toneMods.warm); modWarm.setAttribute('aria-pressed', String(state.toneMods.warm));
+        modAiry.classList.toggle('active', state.toneMods.airy); modAiry.setAttribute('aria-pressed', String(state.toneMods.airy));
+        modVocal.classList.toggle('active', state.toneMods.vocal); modVocal.setAttribute('aria-pressed', String(state.toneMods.vocal));
+        modNight.classList.toggle('active', state.toneMods.night); modNight.setAttribute('aria-pressed', String(state.toneMods.night));
+
+        toggleAutoPreamp.setAttribute('aria-pressed', String(state.autoPreamp));
+        toggleHighpass.setAttribute('aria-pressed', String(state.highpassOn));
+        labelHighpass.textContent = state.highpassOn ? `Cắt sub-bass LR4 (${state.highpassFreq} Hz)` : 'Cắt sub-bass LR4 (Đang tắt)';
+        toggleLimiter.setAttribute('aria-pressed', String(state.limiterOn));
+        toggleLoudness.setAttribute('aria-pressed', String(state.dynamicLoudnessOn));
+        toggleAutoLevel.setAttribute('aria-pressed', String(state.autoLevelOn));
+        toggleWakeLock.setAttribute('aria-pressed', String(state.wakeLockOn));
+      }
+
+      function renderPlaylist() {
+        playlistCount.textContent = String(state.playlist.length);
+        playlistItems.innerHTML = '';
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = state.playlist
+          .map((track, idx) => ({ track, idx }))
+          .filter(({ track }) => !q || track.title.toLowerCase().includes(q) || (track.artist || '').toLowerCase().includes(q));
+
+        if (filtered.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'py-4 text-center text-xs text-ink-2';
+          li.textContent = 'Không tìm thấy bài hát phù hợp.';
+          playlistItems.appendChild(li);
+          return;
+        }
+
+        filtered.forEach(({ track, idx }) => {
+          const li = document.createElement('li');
+          const isCurrent = idx === state.currentIndex;
+          li.className = `py-2 px-2 flex items-center justify-between gap-2 rounded-xl transition-colors ${isCurrent ? 'bg-soft-box font-medium' : ''}`;
+
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.className = 'flex items-center gap-2.5 min-w-0 flex-1 text-left';
+          playBtn.innerHTML = `
+            <span class="w-2 h-2 rounded-full shrink-0 ${isCurrent ? 'bg-[#D94E28]' : 'bg-[#8A8E8A]/50'}"></span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm text-ink-1 truncate">${escapeHtml(track.title)}</div>
+              <div class="text-[11px] text-ink-2 truncate">${escapeHtml(track.artist)}</div>
+            </div>
+          `;
+          playBtn.addEventListener('click', () => selectTrack(idx, true, false));
+          li.appendChild(playBtn);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-1 shrink-0';
+
+          // Play Next button
+          if (!isCurrent && state.playlist.length > 2) {
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'text-[10px] px-1.5 py-0.5 rounded bg-soft-box text-ink-2 hover:text-ink-1';
+            nextBtn.title = 'Đẩy lên phát kế tiếp';
+            nextBtn.textContent = 'Kế tiếp';
+            nextBtn.addEventListener('click', () => {
+              const targetPos = Math.min(state.playlist.length - 1, state.currentIndex + 1);
+              if (idx === targetPos) return;
+              const [moved] = state.playlist.splice(idx, 1);
+              if (idx < state.currentIndex) state.currentIndex--;
+              const insertAt = Math.min(state.playlist.length, state.currentIndex + 1);
+              state.playlist.splice(insertAt, 0, moved);
+              renderPlaylist();
+              showToast(`Đã đưa "${moved.title}" lên phát kế tiếp.`);
+            });
+            right.appendChild(nextBtn);
+          }
+
+          // Move Up button
+          if (idx > 1) {
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'text-xs text-ink-2 hover:text-ink-1 px-1';
+            upBtn.title = 'Di chuyển lên';
+            upBtn.textContent = '↑';
+            upBtn.addEventListener('click', () => {
+              const tmp = state.playlist[idx - 1];
+              state.playlist[idx - 1] = state.playlist[idx];
+              state.playlist[idx] = tmp;
+              if (state.currentIndex === idx) state.currentIndex = idx - 1;
+              else if (state.currentIndex === idx - 1) state.currentIndex = idx;
+              renderPlaylist();
+            });
+            right.appendChild(upBtn);
+          }
+
+          if (idx > 0) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'text-xs text-ink-2 hover:text-[#D94E28] px-1.5';
+            delBtn.title = 'Xóa bài này';
+            delBtn.textContent = '×';
+            delBtn.addEventListener('click', () => {
+              if (track.type === 'file' && track.url) URL.revokeObjectURL(track.url);
+              if (track.offline) deleteTrackFromDb(track.id);
+              state.playlist.splice(idx, 1);
+              if (state.currentIndex === idx) selectTrack(0, false, false);
+              else { if (state.currentIndex > idx) state.currentIndex--; renderPlaylist(); }
+              showToast('Đã xóa bài hát.');
+            });
+            right.appendChild(delBtn);
+          }
+
+          li.appendChild(right);
+          playlistItems.appendChild(li);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      // --- 13. 3-Mode OLED Canvas (EQ + Analog VU Meters + Oscilloscope) ---
+      const LOG_MIN = Math.log10(20), LOG_MAX = Math.log10(20000), CURVE_POINTS = 160;
+      const curveFreqs = new Float32Array(CURVE_POINTS);
+      for (let i = 0; i < CURVE_POINTS; i++) curveFreqs[i] = Math.pow(10, LOG_MIN + (i / (CURVE_POINTS - 1)) * (LOG_MAX - LOG_MIN));
+      const magBuf = new Float32Array(CURVE_POINTS), phaseBuf = new Float32Array(CURVE_POINTS);
+      let freqData = null, scopeData = null, inputTimeData = null, vuBufL = null, vuBufR = null;
+      let autoLevelTick = 0;
+
+      function freqToX(freq, w) { return ((Math.log10(Math.max(20, Math.min(20000, freq))) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * w; }
+      function xToFreq(x, w) { return Math.pow(10, LOG_MIN + Math.max(0, Math.min(1, x / w)) * (LOG_MAX - LOG_MIN)); }
+      function dbToY(db, h) { return h * (0.5 - Math.max(-16, Math.min(16, db)) / 32); }
+      function yToDb(y, h) { return Math.round(Math.max(-12, Math.min(12, (0.5 - y / h) * 32)) * 2) / 2; }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top, w: rect.width, h: rect.height };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.oledMode !== 'eq') return;
+        const pt = getCanvasPoint(e);
+        let closest = -1, minDist = 30;
+        EQ_BANDS.forEach((_, idx) => {
+          const d = Math.hypot(pt.x - freqToX(state.freqs[idx], pt.w), pt.y - dbToY(state.gains[idx], pt.h));
+          if (d < minDist) { minDist = d; closest = idx; }
+        });
+        if (closest >= 0) {
+          state.draggingNodeIdx = closest; state.selectedBand = closest;
+          canvas.setPointerCapture(e.pointerId);
+          syncParametricInspector();
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state.draggingNodeIdx < 0 || state.oledMode !== 'eq') return;
+        const idx = state.draggingNodeIdx, pt = getCanvasPoint(e), bandDef = EQ_BANDS[idx];
+        state.gains[idx] = yToDb(pt.y, pt.h);
+        state.freqs[idx] = Math.round(Math.max(bandDef.minFreq, Math.min(bandDef.maxFreq, xToFreq(pt.x, pt.w))));
+        state.activePresetId = 'custom'; state.activePresetName = 'Tùy chỉnh';
+        oledPresetName.textContent = 'Tùy chỉnh';
+        syncFaderValuesOnly(); syncParametricInspector(); applyDspParameters();
+      });
+
+      function endCanvasDrag() {
+        if (state.draggingNodeIdx >= 0) { state.draggingNodeIdx = -1; renderPresets(); }
+      }
+      canvas.addEventListener('pointerup', endCanvasDrag);
+      canvas.addEventListener('pointercancel', endCanvasDrag);
+
+      function computeOfflineCurveDb(freqHz) {
+        if (!state.eqEnabled) return 0;
+        let total = 0;
+        if (state.highpassOn && freqHz < state.highpassFreq) total += 48 * Math.log10(Math.max(freqHz / state.highpassFreq, 0.05));
+        EQ_BANDS.forEach((b, idx) => {
+          const g = state.gains[idx]; if (g === 0) return;
+          const f0 = state.freqs[idx], octDist = Math.log2(freqHz / f0);
+          if (b.type === 'lowshelf') total += g / (1 + Math.pow(freqHz / f0, 2));
+          else if (b.type === 'highshelf') total += g / (1 + Math.pow(f0 / freqHz, 2));
+          else total += g * Math.exp(-Math.pow(octDist * (state.qs[idx] / 1.4) / 0.65, 2));
+        });
+        if (state.toneMods.warm) total += 3.0 / (1 + Math.pow(freqHz / 220, 2));
+        if (state.toneMods.air) total += 2.8 / (1 + Math.pow(8500 / freqHz, 2));
+        if (state.toneMods.vocal) total += 3.2 * Math.exp(-Math.pow(Math.log2(freqHz / 2600) * (1.1 / 1.4) / 0.65, 2));
+        if (state.toneMods.night) {
+          total += -2.2 / (1 + Math.pow(freqHz / 120, 2));
+          total += -1.5 / (1 + Math.pow(9000 / freqHz, 2));
+        }
+        return total;
+      }
+
+      function drawVuGauge(cx, cy, r, dbVal, label, peakLit, bassPulse, pal) {
+        const startA = Math.PI * 1.16, endA = Math.PI * 1.84;
+        const norm = Math.max(0, Math.min(1, (dbVal + 30) / 33)); // -30 dB to +3 dB
+        const redStart = startA + ((30 / 33) * (endA - startA));
+
+        // 1. Vintage Backlight Glow Window (subtly breathes with bass pulse)
+        const meterW = r * 2.08, meterH = r * 1.24;
+        const boxX = cx - meterW / 2, boxY = cy - r * 1.12;
+        ctx2d.save();
+        ctx2d.beginPath();
+        if (ctx2d.roundRect) ctx2d.roundRect(boxX, boxY, meterW, meterH, 10);
+        else ctx2d.rect(boxX, boxY, meterW, meterH);
+        const bgGrad = ctx2d.createRadialGradient(cx, cy - r * 0.45, r * 0.1, cx, cy - r * 0.45, r * 1.15);
+        bgGrad.addColorStop(0, bassPulse > 0.35 ? pal.vuBgPeak : pal.vuBg);
+        bgGrad.addColorStop(1, 'rgba(10, 12, 11, 0.55)');
+        ctx2d.fillStyle = bgGrad;
+        ctx2d.fill();
+        ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx2d.lineWidth = 1;
+        ctx2d.stroke();
+        ctx2d.clip();
+
+        // 2. Scale Arc (Normal + Red Overload Zone)
+        ctx2d.beginPath(); ctx2d.arc(cx, cy, r * 0.88, startA, redStart);
+        ctx2d.strokeStyle = pal.vuArc; ctx2d.lineWidth = 2.6; ctx2d.stroke();
+        ctx2d.beginPath(); ctx2d.arc(cx, cy, r * 0.88, redStart, endA);
+        ctx2d.strokeStyle = pal.vuRed; ctx2d.lineWidth = 3.4; ctx2d.stroke();
+
+        // 3. Calibrated dB Ticks & Labels (-20, -10, -5, 0, +3)
+        const marks = [
+          { db: -24, txt: '' }, { db: -20, txt: '-20' }, { db: -15, txt: '' },
+          { db: -10, txt: '-10' }, { db: -7, txt: '' }, { db: -5, txt: '-5' },
+          { db: -3, txt: '' }, { db: 0, txt: '0' }, { db: 3, txt: '+3' }
+        ];
+        ctx2d.font = '600 8.5px -apple-system, Inter, sans-serif';
+        ctx2d.textAlign = 'center';
+        marks.forEach((m) => {
+          const t = (m.db + 30) / 33;
+          const a = startA + t * (endA - startA);
+          const isMajor = m.txt !== '';
+          const rIn = r * (isMajor ? 0.77 : 0.81), rOut = r * 0.91;
+          ctx2d.beginPath();
+          ctx2d.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+          ctx2d.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+          ctx2d.strokeStyle = m.db >= 0 ? pal.vuRed : pal.vuArc;
+          ctx2d.lineWidth = isMajor ? 1.4 : 1;
+          ctx2d.stroke();
+          if (isMajor) {
+            ctx2d.fillStyle = m.db >= 0 ? pal.vuRed : 'rgba(245, 243, 238, 0.58)';
+            ctx2d.fillText(m.txt, cx + Math.cos(a) * (r * 0.66), cy + Math.sin(a) * (r * 0.66) + 3);
+          }
+        });
+
+        // 4. Peak Clip LED (top-right inside each meter window)
+        const ledX = boxX + meterW - 12, ledY = boxY + 12;
+        ctx2d.beginPath(); ctx2d.arc(ledX, ledY, 3, 0, Math.PI * 2);
+        ctx2d.fillStyle = peakLit ? pal.vuRed : 'rgba(255, 255, 255, 0.12)';
+        if (peakLit) { ctx2d.shadowColor = pal.vuRed; ctx2d.shadowBlur = 8; }
+        ctx2d.fill();
+        ctx2d.shadowBlur = 0;
+
+        // 5. Needle Drop Shadow + Ballistic Needle
+        const needleA = startA + norm * (endA - startA);
+        const nx = cx + Math.cos(needleA) * (r * 0.86);
+        const ny = cy + Math.sin(needleA) * (r * 0.86);
+        ctx2d.beginPath(); ctx2d.moveTo(cx + 2, cy + 2); ctx2d.lineTo(nx + 2, ny + 2);
+        ctx2d.strokeStyle = 'rgba(0, 0, 0, 0.45)'; ctx2d.lineWidth = 2.4; ctx2d.stroke();
+
+        ctx2d.beginPath(); ctx2d.moveTo(cx, cy); ctx2d.lineTo(nx, ny);
+        ctx2d.strokeStyle = norm > 0.90 ? pal.vuRed : pal.vuNeedle;
+        ctx2d.lineWidth = 1.9;
+        ctx2d.lineCap = 'round';
+        ctx2d.stroke();
+
+        // 6. Pivot Cap & Channel Label
+        ctx2d.beginPath(); ctx2d.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx2d.fillStyle = pal.primary; ctx2d.fill();
+        ctx2d.fillStyle = 'rgba(245, 243, 238, 0.72)';
+        ctx2d.font = '600 10px -apple-system, Inter, sans-serif';
+        ctx2d.fillText(`${label}  ${dbVal > -44 ? dbVal.toFixed(1) + ' dB' : '-∞'}`, cx, cy - r * 0.25);
+        ctx2d.restore();
+        ctx2d.textAlign = 'left';
+      }
+
+      function drawAnalyzer() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (w <= 0 || h <= 0) { requestAnimationFrame(drawAnalyzer); return; }
+
+        oledFrameCount++;
+        const pal = getOledTheme();
+
+        // Idle power-saving throttle when paused & not interacting
+        if (!state.isPlaying && state.draggingNodeIdx === -1 && oledTransition <= 0.01 && oledFrameCount % 3 !== 0) {
+          requestAnimationFrame(drawAnalyzer);
+          return;
+        }
+
+        // Background Metering (K-Weighted Gated Auto-Level + Limiter Readout)
+        if (analyserNode && state.isPlaying) {
+          if (!freqData || freqData.length !== analyserNode.frequencyBinCount) {
+            freqData = new Uint8Array(analyserNode.frequencyBinCount);
+            scopeData = new Float32Array(analyserNode.fftSize);
+            inputTimeData = new Float32Array(inputAnalyserNode.fftSize);
+            vuBufL = new Float32Array(analyserL.fftSize);
+            vuBufR = new Float32Array(analyserR.fftSize);
+          }
+
+          autoLevelTick++;
+          if (state.autoLevelOn && state.eqEnabled && autoLevelTick % 15 === 0 && inputAnalyserNode && autoLevelNode) {
+            inputAnalyserNode.getFloatTimeDomainData(inputTimeData);
+            let sq = 0;
+            for (let i = 0; i < inputTimeData.length; i++) sq += inputTimeData[i] * inputTimeData[i];
+            const kRms = Math.sqrt(sq / inputTimeData.length);
+            if (kRms > 0.035) {
+              const desiredDelta = Math.max(-5, Math.min(5, -15.0 - 20 * Math.log10(kRms)));
+              state.autoLevelDb = state.autoLevelDb * 0.94 + desiredDelta * 0.06;
+              autoLevelNode.gain.setTargetAtTime(dbToLinear(state.autoLevelDb), audioCtx.currentTime, 0.85);
+              oledAutoLevel.textContent = `${state.autoLevelDb >= 0 ? '+' : ''}${state.autoLevelDb.toFixed(1)}`;
+            }
+          }
+
+          if (limiterNode && state.eqEnabled && (state.limiterOn || state.toneMods.night)) {
+            const gr = limiterNode.reduction || 0;
+            oledGr.textContent = `${gr.toFixed(1)}`;
+            oledGr.style.color = gr < -2.5 ? '#F08A4B' : '#45C282';
+          } else {
+            oledGr.textContent = 'Off'; oledGr.style.color = '#6E756F';
+          }
+        } else {
+          oledGr.textContent = (state.limiterOn || state.toneMods.night) && state.eqEnabled ? '0.0' : 'Off';
+          oledGr.style.color = (state.limiterOn || state.toneMods.night) && state.eqEnabled ? '#45C282' : '#6E756F';
+          if (!state.autoLevelOn) oledAutoLevel.textContent = 'Off';
+        }
+
+        // --- MODE 2: DUAL ANALOG VU METERS (Ballistics + Vintage Backlight + Stereo Phase Bar) ---
+        if (state.oledMode === 'vu') {
+          ctx2d.clearRect(0, 0, w, h);
+          let dbL = -48, dbR = -48, corr = 0.72, bassEnergy = 0;
+          if (analyserL && analyserR && state.isPlaying && vuBufL) {
+            analyserL.getFloatTimeDomainData(vuBufL);
+            analyserR.getFloatTimeDomainData(vuBufR);
+            let sL = 0, sR = 0, dotLR = 0;
+            for (let i = 0; i < vuBufL.length; i++) {
+              const l = vuBufL[i], r = vuBufR[i];
+              sL += l * l; sR += r * r; dotLR += l * r;
+            }
+            const rmsL = Math.sqrt(sL / vuBufL.length), rmsR = Math.sqrt(sR / vuBufR.length);
+            dbL = 20 * Math.log10(Math.max(rmsL, 0.002));
+            dbR = 20 * Math.log10(Math.max(rmsR, 0.002));
+            corr = (rmsL > 0.004 && rmsR > 0.004) ? Math.max(-1, Math.min(1, dotLR / (Math.sqrt(sL * sR) + 1e-6))) : 0.72;
+            bassEnergy = Math.min(1, (rmsL + rmsR) * 2.2);
+          }
+
+          // Ballistic spring attack/release physics
+          const stepVu = (cur, vel, target) => {
+            const k = target > cur ? 0.34 : 0.09;
+            const newVel = vel * 0.52 + (target - cur) * k;
+            return [cur + newVel, newVel];
+          };
+          [vuLeftSmooth, vuLeftVel] = stepVu(vuLeftSmooth, vuLeftVel, dbL);
+          [vuRightSmooth, vuRightVel] = stepVu(vuRightSmooth, vuRightVel, dbR);
+          stereoCorrSmooth = stereoCorrSmooth * 0.86 + corr * 0.14;
+          bassPulseSmooth = bassPulseSmooth * 0.82 + bassEnergy * 0.18;
+
+          const nowMs = performance.now();
+          if (dbL >= -1.5) vuPeakHoldL = nowMs + 600;
+          if (dbR >= -1.5) vuPeakHoldR = nowMs + 600;
+
+          const r = Math.min(w * 0.22, h * 0.68);
+          const cy = h * 0.80;
+          drawVuGauge(w * 0.265, cy, r, vuLeftSmooth, 'L', nowMs < vuPeakHoldL, bassPulseSmooth, pal);
+          drawVuGauge(w * 0.735, cy, r, vuRightSmooth, 'R', nowMs < vuPeakHoldR, bassPulseSmooth, pal);
+
+          // Bottom Stereo / Phase Correlation Bar
+          const barW = Math.min(w * 0.62, 220), barX = (w - barW) / 2, barY = h - 13;
+          ctx2d.fillStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx2d.fillRect(barX, barY, barW, 3);
+          const corrNorm = (stereoCorrSmooth + 1) / 2;
+          const markerX = barX + corrNorm * barW;
+          ctx2d.fillStyle = pal.primary;
+          ctx2d.fillRect(Math.min(barX + barW * 0.5, markerX), barY, Math.abs(markerX - (barX + barW * 0.5)), 3);
+          ctx2d.beginPath(); ctx2d.arc(markerX, barY + 1.5, 3, 0, Math.PI * 2);
+          ctx2d.fillStyle = pal.vuNeedle; ctx2d.fill();
+          ctx2d.font = '600 8.5px -apple-system, Inter, sans-serif';
+          ctx2d.fillStyle = 'rgba(245, 243, 238, 0.42)';
+          ctx2d.textAlign = 'right'; ctx2d.fillText('RỘNG', barX - 6, barY + 4);
+          ctx2d.textAlign = 'left'; ctx2d.fillText('MONO', barX + barW + 6, barY + 4);
+
+          if (oledTransition > 0.01) {
+            ctx2d.fillStyle = `rgba(12, 15, 13, ${oledTransition * 0.85})`;
+            ctx2d.fillRect(0, 0, w, h);
+            oledTransition *= 0.82;
+          }
+          requestAnimationFrame(drawAnalyzer);
+          return;
+        }
+
+        // --- MODE 3: STUDIO OSCILLOSCOPE (Phosphor Persistence Trail + Dual-Trace L/R) ---
+        if (state.oledMode === 'scope') {
+          if (scopeNeedsReset) {
+            ctx2d.clearRect(0, 0, w, h);
+            scopeNeedsReset = false;
+          } else {
+            ctx2d.fillStyle = 'rgba(13, 16, 14, 0.28)';
+            ctx2d.fillRect(0, 0, w, h);
+          }
+
+          // Studio Graticule Dotted Grid
+          ctx2d.fillStyle = 'rgba(245, 243, 238, 0.14)';
+          const cols = 10, rows = 4;
+          for (let c = 1; c < cols; c++) {
+            for (let r = 1; r < rows; r++) {
+              ctx2d.fillRect((c / cols) * w - 0.5, (r / rows) * h - 0.5, 1.2, 1.2);
+            }
+          }
+          ctx2d.beginPath(); ctx2d.moveTo(0, h * 0.5); ctx2d.lineTo(w, h * 0.5);
+          ctx2d.strokeStyle = 'rgba(245, 243, 238, 0.10)'; ctx2d.lineWidth = 1; ctx2d.stroke();
+
+          if (analyserL && analyserR && state.isPlaying && vuBufL && vuBufR) {
+            analyserL.getFloatTimeDomainData(vuBufL);
+            analyserR.getFloatTimeDomainData(vuBufR);
+
+            let startIdx = 0;
+            for (let i = 1; i < vuBufL.length / 2; i++) {
+              if (vuBufL[i - 1] <= 0 && vuBufL[i] > 0) { startIdx = i; break; }
+            }
+            const samples = Math.min(360, vuBufL.length - startIdx);
+            let peakAmp = 0;
+            for (let i = 0; i < samples; i++) peakAmp = Math.max(peakAmp, Math.abs(vuBufL[startIdx + i]));
+
+            const drawTrace = (buf, color, lineW, alpha, glowBlur) => {
+              ctx2d.save();
+              ctx2d.beginPath();
+              for (let i = 0; i < samples; i++) {
+                const x = (i / (samples - 1)) * w;
+                const y = h * 0.5 - buf[startIdx + i] * (h * 0.44);
+                if (i === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+              }
+              ctx2d.globalAlpha = alpha;
+              ctx2d.strokeStyle = state.eqEnabled ? color : '#7D847E';
+              ctx2d.lineWidth = lineW;
+              if (glowBlur > 0 && state.eqEnabled) {
+                ctx2d.shadowColor = color;
+                ctx2d.shadowBlur = glowBlur;
+              }
+              ctx2d.stroke();
+              ctx2d.restore();
+            };
+
+            const dynW = 1.6 + Math.min(1.2, peakAmp * 2.2);
+            drawTrace(vuBufR, pal.scopeR, 1.4, 0.72, 4);
+            drawTrace(vuBufL, pal.scopeL, dynW, 0.96, 8);
+          } else {
+            const phase = performance.now() * 0.002;
+            ctx2d.save();
+            ctx2d.beginPath();
+            for (let x = 0; x <= w; x += 4) {
+              const normX = x / w;
+              const env = Math.sin(normX * Math.PI);
+              const y = h * 0.5 + Math.sin(normX * Math.PI * 4 + phase) * 3.5 * env;
+              if (x === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+            }
+            ctx2d.strokeStyle = state.eqEnabled ? pal.scopeL : '#6E756F';
+            ctx2d.globalAlpha = 0.55;
+            ctx2d.lineWidth = 1.6;
+            ctx2d.stroke();
+            ctx2d.restore();
+          }
+
+          ctx2d.font = '600 9px -apple-system, Inter, sans-serif';
+          ctx2d.fillStyle = pal.scopeL; ctx2d.fillText('L', w - 28, h - 7);
+          ctx2d.fillStyle = pal.scopeR; ctx2d.fillText('R', w - 15, h - 7);
+
+          if (oledTransition > 0.01) {
+            ctx2d.fillStyle = `rgba(12, 15, 13, ${oledTransition * 0.85})`;
+            ctx2d.fillRect(0, 0, w, h);
+            oledTransition *= 0.82;
+          }
+          requestAnimationFrame(drawAnalyzer);
+          return;
+        }
+
+        // --- MODE 1: INTERACTIVE EQ CURVE + FINE RTA SPECTRUM WITH PEAK-HOLD + HP CUT ZONE ---
+        ctx2d.clearRect(0, 0, w, h);
+
+        [12, 6, 0, -6, -12].forEach((db) => {
+          const y = dbToY(db, h);
+          ctx2d.beginPath(); ctx2d.moveTo(0, y); ctx2d.lineTo(w, y);
+          ctx2d.strokeStyle = db === 0 ? 'rgba(245, 243, 238, 0.22)' : 'rgba(245, 243, 238, 0.06)';
+          ctx2d.lineWidth = 1; ctx2d.stroke();
+        });
+        [64, 250, 1000, 4000, 16000].forEach((f) => {
+          const x = freqToX(f, w);
+          ctx2d.beginPath(); ctx2d.moveTo(x, 0); ctx2d.lineTo(x, h);
+          ctx2d.strokeStyle = 'rgba(245, 243, 238, 0.05)'; ctx2d.stroke();
+        });
+
+        // High-Pass (LR4) Protected Cut Zone Hatching
+        if (state.highpassOn && state.eqEnabled) {
+          const hpX = freqToX(state.highpassFreq, w);
+          ctx2d.save();
+          ctx2d.beginPath(); ctx2d.rect(0, 0, hpX, h); ctx2d.clip();
+          ctx2d.fillStyle = pal.hpTint;
+          ctx2d.fillRect(0, 0, hpX, h);
+          ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+          ctx2d.lineWidth = 1;
+          for (let d = -h; d < hpX + h; d += 9) {
+            ctx2d.beginPath(); ctx2d.moveTo(d, 0); ctx2d.lineTo(d - h, h); ctx2d.stroke();
+          }
+          ctx2d.restore();
+          ctx2d.beginPath(); ctx2d.moveTo(hpX, 4); ctx2d.lineTo(hpX, h - 4);
+          ctx2d.setLineDash([3, 3]);
+          ctx2d.strokeStyle = 'rgba(245, 243, 238, 0.26)';
+          ctx2d.lineWidth = 1;
+          ctx2d.stroke();
+          ctx2d.setLineDash([]);
+        }
+
+        // Fine 56-bar RTA Spectrum with Vertical Gradient + Gravity Peak-Hold Caps
+        const fftGrad = ctx2d.createLinearGradient(0, h, 0, h * 0.14);
+        fftGrad.addColorStop(0, pal.fftLow);
+        fftGrad.addColorStop(0.55, pal.fftMid);
+        fftGrad.addColorStop(1, pal.fftHigh);
+
+        const barW = w / FFT_BAR_COUNT;
+        if (analyserNode && state.isPlaying && freqData) {
+          analyserNode.getByteFrequencyData(freqData);
+          const nyquist = audioCtx.sampleRate / 2;
+          for (let i = 0; i < FFT_BAR_COUNT; i++) {
+            const f1 = Math.pow(10, LOG_MIN + (i / FFT_BAR_COUNT) * (LOG_MAX - LOG_MIN));
+            const f2 = Math.pow(10, LOG_MIN + ((i + 1) / FFT_BAR_COUNT) * (LOG_MAX - LOG_MIN));
+            const i1 = Math.max(0, Math.floor((f1 / nyquist) * freqData.length));
+            const i2 = Math.min(freqData.length - 1, Math.max(i1, Math.floor((f2 / nyquist) * freqData.length)));
+            let sum = 0; for (let j = i1; j <= i2; j++) sum += freqData[j];
+            const barH = ((sum / (i2 - i1 + 1)) / 255) * (h * 0.84);
+            if (barH >= fftPeaks[i]) fftPeaks[i] = barH;
+            else fftPeaks[i] = Math.max(0, fftPeaks[i] - 0.65);
+
+            const bx = i * barW + 0.8, bw = Math.max(1.2, barW - 1.8);
+            ctx2d.fillStyle = fftGrad;
+            ctx2d.fillRect(bx, h - barH, bw, barH);
+            if (fftPeaks[i] > 2) {
+              ctx2d.fillStyle = pal.peakCap;
+              ctx2d.fillRect(bx, h - fftPeaks[i] - 1.6, bw, 1.6);
+            }
+          }
+        } else {
+          for (let i = 0; i < FFT_BAR_COUNT; i++) {
+            if (fftPeaks[i] > 0.5) {
+              fftPeaks[i] = Math.max(0, fftPeaks[i] - 1.4);
+              const bx = i * barW + 0.8, bw = Math.max(1.2, barW - 1.8);
+              ctx2d.fillStyle = pal.peakCap;
+              ctx2d.fillRect(bx, h - fftPeaks[i] - 1.6, bw, 1.6);
+            }
+          }
+        }
+
+        const totalDb = new Float32Array(CURVE_POINTS);
+        if (audioCtx && eqFilters.length > 0 && state.eqEnabled) {
+          const accMag = new Float32Array(CURVE_POINTS).fill(1);
+          [highpassNode, highpassNode2, ...eqFilters, toneWarmShelf, toneAirShelf, toneVocalPeak, loudLowShelf, loudHighShelf].forEach((node) => {
+            node.getFrequencyResponse(curveFreqs, magBuf, phaseBuf);
+            for (let i = 0; i < CURVE_POINTS; i++) accMag[i] *= magBuf[i];
+          });
+          for (let i = 0; i < CURVE_POINTS; i++) totalDb[i] = 20 * Math.log10(Math.max(accMag[i], 0.0001));
+        } else {
+          for (let i = 0; i < CURVE_POINTS; i++) totalDb[i] = computeOfflineCurveDb(curveFreqs[i]);
+        }
+
+        // Gradient Area Under EQ Curve
+        ctx2d.beginPath();
+        for (let i = 0; i < CURVE_POINTS; i++) {
+          const x = (i / (CURVE_POINTS - 1)) * w, y = dbToY(totalDb[i], h);
+          if (i === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+        }
+        ctx2d.lineTo(w, h * 0.5); ctx2d.lineTo(0, h * 0.5); ctx2d.closePath();
+        const curveGrad = ctx2d.createLinearGradient(0, 0, 0, h);
+        curveGrad.addColorStop(0, state.eqEnabled ? pal.fillTop : 'rgba(120, 125, 120, 0.08)');
+        curveGrad.addColorStop(1, state.eqEnabled ? pal.fillBot : 'rgba(120, 125, 120, 0.01)');
+        ctx2d.fillStyle = curveGrad;
+        ctx2d.fill();
+
+        // Phosphor Glow EQ Curve Stroke
+        ctx2d.save();
+        ctx2d.beginPath();
+        for (let i = 0; i < CURVE_POINTS; i++) {
+          const x = (i / (CURVE_POINTS - 1)) * w, y = dbToY(totalDb[i], h);
+          if (i === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+        }
+        ctx2d.strokeStyle = state.eqEnabled ? pal.primary : '#6A706B';
+        ctx2d.lineWidth = 2.3;
+        if (state.eqEnabled) {
+          ctx2d.shadowColor = pal.glow;
+          ctx2d.shadowBlur = 9;
+        }
+        ctx2d.stroke();
+        ctx2d.restore();
+
+        // Interactive Band Nodes + Crosshair + Concentric Halo
+        EQ_BANDS.forEach((_, idx) => {
+          const nx = freqToX(state.freqs[idx], w), ny = dbToY(state.eqEnabled ? state.gains[idx] : 0, h);
+          const isSelected = idx === state.selectedBand, isDragging = idx === state.draggingNodeIdx;
+
+          if (isDragging) {
+            ctx2d.beginPath();
+            ctx2d.moveTo(nx, 0); ctx2d.lineTo(nx, h);
+            ctx2d.moveTo(0, ny); ctx2d.lineTo(w, ny);
+            ctx2d.strokeStyle = 'rgba(245, 243, 238, 0.16)';
+            ctx2d.lineWidth = 1;
+            ctx2d.stroke();
+          }
+
+          if (isSelected || isDragging) {
+            const pulseR = isDragging ? 13 : 9 + Math.sin(performance.now() * 0.005) * 1.4;
+            ctx2d.beginPath(); ctx2d.arc(nx, ny, pulseR, 0, Math.PI * 2);
+            ctx2d.strokeStyle = state.eqEnabled ? pal.primary : '#6E756F';
+            ctx2d.globalAlpha = isDragging ? 0.55 : 0.30;
+            ctx2d.lineWidth = 1.4;
+            ctx2d.stroke();
+            ctx2d.globalAlpha = 1;
+          }
+
+          ctx2d.beginPath(); ctx2d.arc(nx, ny, isDragging ? 6.5 : (isSelected ? 4.8 : 3.4), 0, Math.PI * 2);
+          ctx2d.fillStyle = isSelected ? '#F8F6F2' : (state.eqEnabled ? pal.primary : '#6E756F');
+          ctx2d.fill(); ctx2d.strokeStyle = '#121513'; ctx2d.lineWidth = 1.5; ctx2d.stroke();
+
+          if (isDragging) {
+            const label = `${Math.round(state.freqs[idx])} Hz · ${state.gains[idx] > 0 ? '+' : ''}${state.gains[idx].toFixed(1)} dB`;
+            ctx2d.font = '600 11px -apple-system, Inter, sans-serif';
+            const tw = ctx2d.measureText(label).width + 12;
+            const bx = Math.max(4, Math.min(w - tw - 4, nx - tw / 2)), by = Math.max(6, ny - 28);
+            ctx2d.fillStyle = 'rgba(20, 23, 21, 0.94)'; ctx2d.fillRect(bx, by, tw, 20);
+            ctx2d.strokeStyle = pal.primary; ctx2d.lineWidth = 1; ctx2d.strokeRect(bx, by, tw, 20);
+            ctx2d.fillStyle = '#F8F6F2'; ctx2d.fillText(label, bx + 6, by + 14);
+          }
+        });
+
+        if (oledTransition > 0.01) {
+          ctx2d.fillStyle = `rgba(12, 15, 13, ${oledTransition * 0.85})`;
+          ctx2d.fillRect(0, 0, w, h);
+          oledTransition *= 0.82;
+        }
+
+        requestAnimationFrame(drawAnalyzer);
+      }
+
+      // --- 14. Event Listeners ---
+      function togglePlayPause() { if (state.isPlaying) pauseCurrent(); else playCurrent(); }
+      function toggleBypass() { state.eqEnabled = !state.eqEnabled; syncSwitchUI(); applyDspParameters(); }
+
+      btnPlay.addEventListener('click', togglePlayPause);
+      miniPlay.addEventListener('click', togglePlayPause);
+      btnPrev.addEventListener('click', playPrevTrack);
+      btnNext.addEventListener('click', () => playNextTrack(false));
+      miniNext.addEventListener('click', () => playNextTrack(false));
+      btnBack5.addEventListener('click', () => seekBySeconds(-5));
+      btnFwd5.addEventListener('click', () => seekBySeconds(5));
+      btnBypass.addEventListener('click', toggleBypass);
+      miniBypass.addEventListener('click', toggleBypass);
+      btnPickFilesLib.addEventListener('click', () => fileInput.click());
+
+      // A / B Preset Comparison Slot Switcher
+      function selectSlot(slotKey) {
+        if (state.activeSlot === slotKey) return;
+        state.activeSlot = slotKey;
+        const snap = state.slots[slotKey];
+        if (snap) applyPreset(snap);
+        syncSwitchUI();
+        showToast(`Đang dùng khe so sánh ${slotKey}: ${state.activePresetName}`);
+      }
+      btnSlotA.addEventListener('click', () => selectSlot('A'));
+      btnSlotB.addEventListener('click', () => selectSlot('B'));
+
+      // 4 One-Tap Tone Modifiers
+      function toggleToneMod(key) {
+        state.toneMods[key] = !state.toneMods[key];
+        syncSwitchUI(); applyDspParameters();
+      }
+      modWarm.addEventListener('click', () => toggleToneMod('warm'));
+      modAiry.addEventListener('click', () => toggleToneMod('airy'));
+      modVocal.addEventListener('click', () => toggleToneMod('vocal'));
+      modNight.addEventListener('click', () => toggleToneMod('night'));
+
+      // Speed & A-B Section Loop
+      const SPEED_STEPS = [1.0, 1.1, 1.25, 0.75, 0.85, 0.9];
+      btnSpeed.addEventListener('click', () => {
+        const curIdx = SPEED_STEPS.indexOf(state.playbackRate);
+        state.playbackRate = SPEED_STEPS[(curIdx + 1) % SPEED_STEPS.length];
+        applyPlaybackRate();
+        showToast(`Tốc độ phát: ${state.playbackRate}x`);
+      });
+
+      btnAbLoop.addEventListener('click', () => {
+        const track = state.playlist[state.currentIndex];
+        if (!track || track.type === 'demo') { showToast('Chọn tệp nhạc từ máy để đặt lặp đoạn A-B.'); return; }
+        const el = getActiveAudio();
+        const cur = isFinite(el.currentTime) ? el.currentTime : 0;
+        if (state.abLoopA === null) {
+          state.abLoopA = cur;
+          btnAbLoop.textContent = 'Đặt B';
+          btnAbLoop.classList.add('active');
+          abLoopStatus.textContent = `A: ${formatTime(cur)}`;
+          showToast(`Đã đánh dấu điểm A (${formatTime(cur)}). Bấm lần nữa để chọn điểm B.`);
+        } else if (state.abLoopB === null) {
+          if (cur <= state.abLoopA + 0.5) { showToast('Điểm B cần nằm sau điểm A.'); return; }
+          state.abLoopB = cur;
+          btnAbLoop.textContent = 'A↔B';
+          abLoopStatus.textContent = `Lặp ${formatTime(state.abLoopA)} – ${formatTime(state.abLoopB)}`;
+          el.currentTime = state.abLoopA;
+          showToast('Đang lặp đoạn A-B để so sánh EQ.');
+        } else {
+          clearAbLoop();
+          showToast('Đã tắt lặp đoạn A-B.');
+        }
+      });
+
+      btnShuffle.addEventListener('click', () => {
+        state.shuffleOn = !state.shuffleOn;
+        btnShuffle.classList.toggle('active', state.shuffleOn);
+        btnShuffle.setAttribute('aria-pressed', String(state.shuffleOn));
+        saveSessionState();
+        showToast(state.shuffleOn ? 'Đã bật trộn bài.' : 'Đã tắt trộn bài.');
+      });
+
+      const REPEAT_CYCLE = ['all', 'one', 'off'];
+      const REPEAT_LABELS = { all: 'All', one: '1', off: 'Off' };
+      btnRepeat.addEventListener('click', () => {
+        state.repeatMode = REPEAT_CYCLE[(REPEAT_CYCLE.indexOf(state.repeatMode) + 1) % REPEAT_CYCLE.length];
+        btnRepeat.textContent = REPEAT_LABELS[state.repeatMode];
+        btnRepeat.classList.toggle('active', state.repeatMode === 'one');
+        saveSessionState();
+      });
+
+      const XFADE_CYCLE = [0, 2, 4];
+      btnCrossfade.addEventListener('click', () => {
+        state.crossfadeSec = XFADE_CYCLE[(XFADE_CYCLE.indexOf(state.crossfadeSec) + 1) % XFADE_CYCLE.length];
+        btnCrossfade.textContent = state.crossfadeSec === 0 ? 'Fade tắt' : `Fade ${state.crossfadeSec}s`;
+        saveSessionState();
+        showToast(state.crossfadeSec === 0 ? 'Đã tắt chuyển bài mượt.' : `Chuyển bài mượt ${state.crossfadeSec}s.`);
+      });
+
+      btnSleep.addEventListener('click', cycleSleepTimer);
+
+      seekBar.addEventListener('input', () => {
+        state.isSeeking = true; setSliderFill(seekBar);
+        const safeDur = getSafeDuration(getActiveAudio());
+        if (isFinite(safeDur) && safeDur > 0) timeCurrent.textContent = formatTime((parseFloat(seekBar.value) / 100) * safeDur);
+      });
+      seekBar.addEventListener('change', () => {
+        const el = getActiveAudio(), safeDur = getSafeDuration(el);
+        if (isFinite(safeDur) && safeDur > 0) el.currentTime = (parseFloat(seekBar.value) / 100) * safeDur;
+        state.isSeeking = false;
+      });
+
+      volumeBar.addEventListener('input', (e) => {
+        state.volume = parseFloat(e.target.value);
+        volumeVal.textContent = `${Math.round(state.volume * 100)}%`;
+        setSliderFill(volumeBar);
+        applyDspParameters();
+      });
+
+      librarySearch.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderPlaylist();
+      });
+
+      const AUDIO_EXT_RE = /\.(mp3|m4a|wav|flac|aac|ogg|opus|wma|aiff|aif|caf|webm|mp4)$/i;
+      fileInput.addEventListener('change', async (e) => {
+        const rawFiles = Array.from(e.target.files || []);
+        fileInput.value = '';
+        if (rawFiles.length === 0) return;
+
+        const validFiles = rawFiles.filter((f) => (f.type && f.type.startsWith('audio/')) || AUDIO_EXT_RE.test(f.name));
+        if (validFiles.length === 0) { showToast('Vui lòng chọn tệp âm thanh (MP3, M4A, OPUS, WAV, FLAC...).'); return; }
+
+        const firstNewIdx = state.playlist.length;
+        let savedOfflineCount = 0;
+        for (const file of validFiles) {
+          const id = `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+          const meta = await parseAudioMetadata(file);
+          const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+          const willSave = file.size <= MAX_IDB_FILE_BYTES;
+          const artistLine = meta.artist ? `${meta.artist} · ${sizeMb} MB` : `${willSave ? 'Offline' : 'Phiên hiện tại'} · ${sizeMb} MB`;
+          const url = URL.createObjectURL(file);
+          state.playlist.push({
+            id, title: meta.title, artist: artistLine, codec: meta.codec, artUrl: meta.artDataUrl,
+            type: 'file', offline: willSave, url
+          });
+          if (willSave) {
+            const ok = await saveTrackToDb({ id, title: meta.title, artist: artistLine, codec: meta.codec, artUrl: meta.artDataUrl }, file);
+            if (ok) savedOfflineCount++;
+          }
+        }
+        if (savedOfflineCount > 0) offlineStatus.textContent = 'Đã lưu offline';
+        selectTrack(firstNewIdx, true, false);
+        showToast(`Đã thêm ${validFiles.length} bài nhạc.`);
+      });
+
+      btnToggleUrl.addEventListener('click', () => {
+        urlForm.classList.toggle('hidden');
+        if (!urlForm.classList.contains('hidden')) urlInput.focus();
+      });
+
+      urlForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = urlInput.value.trim();
+        if (!raw) return;
+        let name = 'Luồng audio trực tiếp';
+        try { const seg = new URL(raw).pathname.split('/').filter(Boolean).pop(); if (seg) name = decodeURIComponent(seg).replace(/\.[^/.]+$/, ''); } catch (err) {}
+        const newIdx = state.playlist.length;
+        state.playlist.push({ id: `url-${Date.now()}`, title: name, artist: raw, codec: 'LINK', artUrl: null, type: 'url', url: raw });
+        urlInput.value = ''; urlForm.classList.add('hidden');
+        selectTrack(newIdx, true, false);
+        showToast('Đã thêm link audio.');
+      });
+
+      btnUseDemo.addEventListener('click', () => { selectTrack(0, true, false); switchTab('player'); });
+      btnClearPlaylist.addEventListener('click', () => {
+        if (state.playlist.length <= 1) { showToast('Danh sách chỉ còn nhạc mẫu.'); return; }
+        state.playlist.slice(1).forEach((t) => { if (t.type === 'file' && t.url) URL.revokeObjectURL(t.url); });
+        clearTracksFromDb(); offlineStatus.textContent = '';
+        state.playlist = [state.playlist[0]];
+        selectTrack(0, false, false);
+        showToast('Đã xóa toàn bộ nhạc đã lưu.');
+      });
+
+      toggleAutoPreamp.addEventListener('click', () => { state.autoPreamp = !state.autoPreamp; syncSwitchUI(); applyDspParameters(); });
+      toggleHighpass.addEventListener('click', () => { state.highpassOn = !state.highpassOn; syncSwitchUI(); applyDspParameters(); });
+      toggleLimiter.addEventListener('click', () => { state.limiterOn = !state.limiterOn; syncSwitchUI(); applyDspParameters(); });
+      toggleLoudness.addEventListener('click', () => { state.dynamicLoudnessOn = !state.dynamicLoudnessOn; syncSwitchUI(); applyDspParameters(); });
+      toggleAutoLevel.addEventListener('click', () => { state.autoLevelOn = !state.autoLevelOn; syncSwitchUI(); applyDspParameters(); });
+      toggleWakeLock.addEventListener('click', toggleScreenWakeLock);
+
+      bassWarmthSlider.addEventListener('input', (e) => { state.bassWarmth = parseInt(e.target.value, 10); bassWarmthVal.textContent = `${state.bassWarmth}%`; applyDspParameters(); });
+      stereoWidthSlider.addEventListener('input', (e) => { state.stereoWidth = parseInt(e.target.value, 10); stereoWidthVal.textContent = `${state.stereoWidth}%`; applyDspParameters(); });
+      highpassSlider.addEventListener('input', (e) => { state.highpassFreq = parseInt(e.target.value, 10); highpassVal.textContent = `${state.highpassFreq} Hz`; if (!state.highpassOn) state.highpassOn = true; syncSwitchUI(); applyDspParameters(); });
+      preampSlider.addEventListener('input', (e) => { state.manualPreampDb = parseFloat(e.target.value); preampVal.textContent = `${state.manualPreampDb > 0 ? '+' : ''}${state.manualPreampDb.toFixed(1)} dB`; applyDspParameters(); });
+      paramFreqSlider.addEventListener('input', (e) => { state.freqs[state.selectedBand] = parseInt(e.target.value, 10); state.activePresetId = 'custom'; state.activePresetName = 'Tùy chỉnh'; oledPresetName.textContent = 'Tùy chỉnh'; syncFaderValuesOnly(); syncParametricInspector(); applyDspParameters(); });
+      paramQSlider.addEventListener('input', (e) => { state.qs[state.selectedBand] = parseFloat(e.target.value); state.activePresetId = 'custom'; state.activePresetName = 'Tùy chỉnh'; oledPresetName.textContent = 'Tùy chỉnh'; syncParametricInspector(); applyDspParameters(); });
+      btnResetBand.addEventListener('click', () => { const i = state.selectedBand; state.freqs[i] = EQ_BANDS[i].freq; state.qs[i] = EQ_BANDS[i].defaultQ; state.gains[i] = 0; syncFaderValuesOnly(); syncParametricInspector(); applyDspParameters(); });
+
+      btnResetEq.addEventListener('click', () => {
+        applyPreset(BUILTIN_PRESETS.find((p) => p.id === 'flat'));
+        state.manualPreampDb = 0; preampSlider.value = '0'; preampVal.textContent = '0.0 dB'; setSliderFill(preampSlider);
+        applyDspParameters(); showToast('Đã đưa EQ về phẳng.');
+      });
+
+      btnSavePreset.addEventListener('click', () => { savePresetForm.classList.remove('hidden'); presetNameInput.focus(); });
+      btnCancelPreset.addEventListener('click', () => { savePresetForm.classList.add('hidden'); presetNameInput.value = ''; });
+      savePresetForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = presetNameInput.value.trim(); if (!name) return;
+        const newPreset = {
+          id: `custom-${Date.now()}`, name, gains: [...state.gains], freqs: [...state.freqs], qs: [...state.qs],
+          highpassOn: state.highpassOn, highpassFreq: state.highpassFreq, limiterOn: state.limiterOn,
+          bassWarmth: state.bassWarmth, stereoWidth: state.stereoWidth, custom: true
+        };
+        state.customPresets.push(newPreset); saveCustomPresets();
+        state.activePresetId = newPreset.id; state.activePresetName = name;
+        oledPresetName.textContent = name; headerPresetSub.textContent = `${name} · LR4 24dB · K-LUFS`;
+        presetNameInput.value = ''; savePresetForm.classList.add('hidden');
+        renderPresets(); showToast(`Đã lưu "${name}".`);
+      });
+
+      // JSON Modal
+      btnIoPresets.addEventListener('click', () => {
+        ioTextarea.value = JSON.stringify({
+          version: 3,
+          current: { name: state.activePresetName, gains: state.gains, freqs: state.freqs, qs: state.qs, highpassOn: state.highpassOn, highpassFreq: state.highpassFreq, limiterOn: state.limiterOn, bassWarmth: state.bassWarmth, stereoWidth: state.stereoWidth },
+          customPresets: state.customPresets
+        }, null, 2);
+        ioModal.classList.remove('hidden');
+      });
+      btnCloseIo.addEventListener('click', () => ioModal.classList.add('hidden'));
+      ioModal.addEventListener('click', (e) => { if (e.target === ioModal) ioModal.classList.add('hidden'); });
+      btnCopyJson.addEventListener('click', async () => {
+        try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(ioTextarea.value); else { ioTextarea.select(); document.execCommand('copy'); } }
+        catch (e) { ioTextarea.select(); document.execCommand('copy'); }
+        showToast('Đã sao chép JSON.');
+      });
+      btnDownloadJson.addEventListener('click', () => {
+        const blob = new Blob([ioTextarea.value], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'acoustic-console-presets.json'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000); showToast('Đã tải file .json.');
+      });
+      btnImportJson.addEventListener('click', () => {
+        try {
+          const data = JSON.parse(ioTextarea.value);
+          if (Array.isArray(data.customPresets)) { state.customPresets = data.customPresets.map((p) => ({ ...p, custom: true })); saveCustomPresets(); }
+          if (data.current && Array.isArray(data.current.gains) && data.current.gains.length === 10) applyPreset({ id: 'imported', ...data.current });
+          else renderPresets();
+          ioModal.classList.add('hidden'); showToast('Đã nạp cấu hình EQ.');
+        } catch (e) { showToast('Mã JSON không hợp lệ.'); }
+      });
+
+      // Subsonic Modal
+      btnOpenSubsonic.addEventListener('click', () => subsonicModal.classList.remove('hidden'));
+      btnCloseSubsonic.addEventListener('click', () => subsonicModal.classList.add('hidden'));
+      btnCancelSubsonic.addEventListener('click', () => subsonicModal.classList.add('hidden'));
+      subsonicModal.addEventListener('click', (e) => { if (e.target === subsonicModal) subsonicModal.classList.add('hidden'); });
+      subsonicForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const baseUrl = subsonicUrlInput.value.trim().replace(/\/+$/, ''), user = subsonicUserInput.value.trim(), pass = subsonicPassInput.value.trim();
+        if (!baseUrl.startsWith('https://')) { showToast('Máy chủ cần dùng HTTPS công khai.'); return; }
+        try {
+          const params = new URLSearchParams({ u: user, p: pass, v: '1.16.1', c: 'AcousticConsole', f: 'json', size: '15' });
+          const res = await fetch(`${baseUrl}/rest/getRandomSongs.view?${params.toString()}`);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+          const songs = json?.['subsonic-response']?.randomSongs?.song || [];
+          if (!songs.length) { showToast('Không có bài hát hoặc sai tài khoản.'); return; }
+          const startIdx = state.playlist.length;
+          songs.forEach((s) => {
+            const sp = new URLSearchParams({ u: user, p: pass, v: '1.16.1', c: 'AcousticConsole', id: s.id });
+            state.playlist.push({ id: `sub-${s.id}`, title: s.title || 'Untitled', artist: s.artist || 'Navidrome', codec: 'STREAM', artUrl: null, type: 'url', url: `${baseUrl}/rest/stream.view?${sp.toString()}` });
+          });
+          subsonicModal.classList.add('hidden'); selectTrack(startIdx, true, false);
+          showToast(`Đã nạp ${songs.length} bài từ máy chủ.`);
+        } catch (err) { showToast('Không thể kết nối máy chủ.'); }
+      });
+
+      // Info Modal
+      const INFO_CONTENT = {
+        bypass: { title: 'So sánh A/B thực (True Bypass)', body: 'Chuyển mượt 15 ms giữa đường tín hiệu gốc 100% (Dry) và đường qua toàn bộ DSP (Wet) không bị tiếng tách hay lệch pha.', tip: 'Bấm qua lại ở đoạn điệp khúc để đánh giá khách quan nhất.' },
+        oled: { title: 'Màn hình OLED 3 chế độ & 3 tông màu', body: 'Bấm nút góc trái OLED (hoặc chạm đúp) để chuyển EQ (RTA đỉnh rơi + vùng cắt High-Pass), VU (đồng hồ kim L/R quán tính thực + đèn nền + đo pha Stereo) và Sóng (Oscilloscope 2 kênh L/R lưu ảnh Phosphor). Bấm nút chấm màu kế bên để đổi tông Hổ phách Braun, Xanh McIntosh hoặc Phosphor cổ điển.', tip: 'Khi xoay ngang iPhone 13 Pro Max, OLED sẽ cố định bên trái như dàn Hi-Fi.' },
+        playbackmodes: { title: 'Tốc độ, Lặp A-B, Fade & Hẹn giờ', body: '1.0x đổi tốc độ phát giữ nguyên cao độ. A-B đặt 2 mốc lặp 1 đoạn điệp khúc khi chỉnh EQ. Fade trộn mượt 2 bài và Hẹn giờ tự giảm nhỏ 30 giây cuối.', tip: 'Dùng lặp A-B ở đoạn cao trào giúp bạn tinh chỉnh từng Hz cực chính xác.' },
+        tonemods: { title: 'Cấu hình loa & 4 Màu âm nhanh', body: 'Hàng trên chọn preset chuẩn theo phần cứng loa. Hàng dưới (+Ấm, +Sáng, +Rõ giọng, Nghe đêm) là lớp tinh chỉnh cộng thêm tức thì mà không làm hỏng preset gốc.', tip: 'Chế độ Nghe đêm tự làm dịu dải cao và nén động nhẹ để nghe rõ ở âm lượng nhỏ.' },
+        abslots: { title: 'Khe so sánh cấu hình A / B', body: 'Lưu đồng thời 2 cấu hình EQ khác nhau (mặc định A = iPhone 13 Pro Max, B = Motion+ Audiophile). Bấm A và B qua lại để so sánh tức thì 2 cách chỉnh.', tip: 'Mọi thay đổi bạn kéo trên EQ sẽ tự lưu vào khe đang chọn.' },
+        eq10: { title: '10-Band EQ & Vuốt vẽ 1 nét', body: 'Bạn có thể kéo từng thanh hoặc vuốt liên tục 1 ngón tay ngang qua 10 thanh gạt để vẽ nhanh đường cong EQ, kèm bong bóng số dB nổi phía trên.', tip: 'Chạm đúp vào thanh gạt để đưa về 0 dB.' },
+        parametric: { title: 'Tinh chỉnh Tần số (Hz) & Độ rộng (Q)', body: 'Dịch tâm tần số và chỉnh độ rộng Q: Q nhỏ (0.5–1.0) rộng mượt; Q lớn (2.5–6.0) hẹp để cắt đúng điểm chói hoặc ù.', tip: 'Motion+: chọn dải 4k, dịch 3400 Hz, Q = 2.8, hạ -2 dB.' },
+        basswarmth: { title: 'Bass ảo (Ổn định biên độ)', body: 'Tạo hòa âm bậc 2/3 ở 110–280 Hz với bộ nén trước WaveShaper và bộ lọc chắn sub 110 Hz phía sau, giúp loa nhỏ đánh sâu lực mà không rè.', tip: '35% cho iPhone 13 Pro Max; 20–45% cho Motion+.' },
+        stereowidth: { title: 'Không gian Stereo (Mid/Side)', body: 'Mở rộng kênh Side trên 180 Hz giúp âm trường thoáng rộng trong khi bass dưới 180 Hz giữ chắc ở giữa.', tip: '115–120% cho loa dọc iPhone 13 Pro Max; 115–130% cho Motion+.' },
+        highpassfreq: { title: 'Tần số cắt sub-bass (LR4 24 dB/oct)', body: 'Bộ lọc Linkwitz-Riley bậc 4 cắt dốc gấp đôi bộ lọc thường, loại bỏ triệt để siêu trầm gây rè màng loa.', tip: '13 Pro Max: 105 Hz; Motion+: 50 Hz.' },
+        preamp: { title: 'Preamp bù thủ công', body: 'Điều chỉnh độ lớn đầu vào trước EQ và Limiter.', tip: 'Nếu Lim thường xuyên dưới -4 dB, hãy hạ Preamp bù xuống -1 đến -2 dB.' },
+        autopreamp: { title: 'Auto-Preamp', body: 'Tự động trừ headroom theo dải EQ cao nhất và màu âm nhanh để chống vỡ tiếng.', tip: 'Nên luôn bật.' },
+        highpass: { title: 'Cắt sub-bass LR4 24 dB/oct', body: 'Bật/tắt bộ lọc cắt siêu trầm bậc 4 bảo vệ loa nhỏ ở âm lượng cao.', tip: 'Tắt khi nghe dàn loa lớn có loa siêu trầm.' },
+        limiter: { title: 'Soft Limiter', body: 'Nén mượt đỉnh âm lượng vượt ngưỡng an toàn, ngăn rè loa khi mở lớn.', tip: 'Hữu ích khi mở trên 75% âm lượng.' },
+        loudness: { title: 'Dynamic Loudness', body: 'Tự bù nhẹ bass (105 Hz) và treble (12 kHz) khi âm lượng dưới 50%.', tip: 'Giúp nghe buổi tối nhỏ tiếng vẫn đầy đặn.' },
+        autolevel: { title: 'Cân bằng âm lượng (K-Weighted LUFS)', body: 'Đo độ lớn theo chuẩn ITU-R BS.1770 trước nút âm lượng, có cổng lọc đoạn yên tĩnh (-29 dBFS) để giữ nguyên độ động bài hát.', tip: 'Theo dõi mức bù ở mục Lvl trên OLED.' },
+        wakelock: { title: 'Giữ sáng màn hình', body: 'Giữ màn hình sáng khi phát qua loa rời để iOS không ngắt Web Audio.', tip: 'Nên bật khi đặt iPhone ngang nghe cùng Motion+.' },
+        subsonic: { title: 'Nguồn nhạc & Ảnh bìa ID3', body: 'Tự động đọc tên bài, ca sĩ và ảnh bìa album nhúng trong file MP3, hỗ trợ chọn file từ iPhone, dán link trực tiếp hoặc máy chủ Navidrome/Subsonic HTTPS.', tip: 'Tệp dưới 55 MB tự động lưu offline và ghi nhớ đúng mốc giây đang nghe.' },
+        playlist: { title: 'Thư viện, Tìm kiếm & Hàng đợi', body: 'Hỗ trợ lọc nhanh theo tên bài/ca sĩ, đưa bài lên phát kế tiếp, sắp xếp thứ tự và tự động khôi phục khi mở lại ứng dụng.', tip: 'Mọi tệp chọn từ máy xử lý 100% cục bộ.' }
+      };
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.info-btn');
+        if (btn) {
+          e.preventDefault(); e.stopPropagation();
+          const item = INFO_CONTENT[btn.dataset.info];
+          if (!item) return;
+          infoModalTitle.textContent = item.title; infoModalBody.textContent = item.body; infoModalTip.textContent = item.tip;
+          infoModal.classList.remove('hidden');
+        }
+      });
+
+      btnCloseInfo.addEventListener('click', () => infoModal.classList.add('hidden'));
+      infoModal.addEventListener('click', (e) => { if (e.target === infoModal) infoModal.classList.add('hidden'); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { infoModal.classList.add('hidden'); ioModal.classList.add('hidden'); subsonicModal.classList.add('hidden'); }
+      });
+
+      window.addEventListener('resize', () => {
+        oledSection.classList.toggle('hidden', state.activeTab === 'library' && window.innerWidth < 720);
+        resizeCanvas();
+      });
+
+      // --- 15. Init ---
+      loadCustomPresets();
+      restoreSessionState();
+      renderEqFaders();
+      renderPresets();
+      renderPlaylist();
+      syncSwitchUI();
+      applyPlaybackRate();
+      oledPresetName.textContent = state.activePresetName;
+      headerPresetSub.textContent = `${state.activePresetName} · LR4 24dB · K-LUFS`;
+      volumeBar.value = String(state.volume); volumeVal.textContent = `${Math.round(state.volume * 100)}%`;
+      highpassSlider.value = String(state.highpassFreq); highpassVal.textContent = `${state.highpassFreq} Hz`;
+      bassWarmthSlider.value = String(state.bassWarmth); bassWarmthVal.textContent = `${state.bassWarmth}%`;
+      stereoWidthSlider.value = String(state.stereoWidth); stereoWidthVal.textContent = `${state.stereoWidth}%`;
+      btnCrossfade.textContent = state.crossfadeSec === 0 ? 'Fade tắt' : `Fade ${state.crossfadeSec}s`;
+      btnRepeat.textContent = REPEAT_LABELS[state.repeatMode] || 'All';
+      btnRepeat.classList.toggle('active', state.repeatMode === 'one');
+      btnShuffle.classList.toggle('active', state.shuffleOn);
+      applyDspParameters();
+      setupMediaSessionHandlers();
+      document.querySelectorAll('input[type="range"].h-slider').forEach((s) => {
+        setSliderFill(s);
+        s.addEventListener('input', () => setSliderFill(s));
+      });
+      resizeCanvas();
+      restoreOfflineTracks();
+      requestAnimationFrame(drawAnalyzer);
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

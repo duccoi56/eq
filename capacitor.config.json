@@ -1,0 +1,14 @@
+{
+  "appId": "com.acousticconsole.ios",
+  "appName": "Acoustic Console",
+  "webDir": "www",
+  "server": {
+    "iosScheme": "https"
+  },
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true,
+    "preferredContentMode": "mobile"
+  }
+}
