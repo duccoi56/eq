@@ -1,0 +1,26 @@
+{
+  "name": "Acoustic Console — Studio EQ Player",
+  "short_name": "Acoustic",
+  "description": "Trình phát nhạc EQ phòng thu tối ưu cho loa iPhone 13 Pro Max & Anker Soundcore Motion+.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111312",
+  "theme_color": "#EDEAE4",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
